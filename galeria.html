@@ -81,9 +81,45 @@
         rgba(0, 0, 0, 0) 43px
       );
     }
+
+    /* Escudo Blackout Anti-Captura */
+    .blackout-active {
+      filter: brightness(0) blur(30px) !important;
+      opacity: 0 !important;
+      transition: none !important;
+    }
+
+    @media print {
+      body { display: none !important; }
+    }
   </style>
 </head>
 <body class="bg-[#111111] text-[#e5e2e1] min-h-screen flex flex-col antialiased selection:bg-[#005580] selection:text-white pb-28 md:pb-32">
+<!-- Cortina Negra Inteligente Anti-Screenshot -->
+<div class="hidden fixed inset-0 z-[99999] bg-[#000000] flex flex-col items-center justify-center p-6 text-center select-none" id="blackoutShieldOverlay">
+<div class="w-16 h-16 rounded-full bg-[#161616] border border-red-500/80 flex items-center justify-center text-red-500 mb-4 animate-pulse shadow-2xl">
+<span class="material-symbols-outlined text-[32px]">shield</span>
+</div>
+<h3 class="text-xl sm:text-2xl font-bold font-['Raleway'] text-white mb-2 tracking-wide uppercase">
+    FOTOGRAFÍA PROTEGIDA
+  </h3>
+<p class="text-xs sm:text-sm text-[#888888] max-w-md leading-relaxed font-mono mb-4">
+    SERGIO RICARDO MOLINA · CONTENIDO BLOQUEADO POR DERECHOS DE AUTOR.<br/>
+    Para obtener copias en alta resolución, encargá tu pedido impreso o digital oficial.
+  </p>
+<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#181818] border border-[#333333] text-xs font-mono text-[#38bdf8] mb-6">
+<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+<span>Captura neutralizada por el sistema</span>
+</div>
+<button class="px-5 py-2.5 rounded-xl bg-[#1c1c1c] hover:bg-[#252525] text-[#c0c7cf] hover:text-white text-xs font-semibold border border-[#333333] transition-all active:scale-95 cursor-pointer" onclick="desactivarBlackoutManual()" type="button">
+    Continuar viendo la galería
+  </button>
+</div>
+<!-- Toast Disuasivo de Seguridad -->
+<div class="fixed top-4 left-1/2 -translate-x-1/2 z-[10000] -translate-y-28 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#141414]/95 border border-red-500/80 text-white shadow-2xl backdrop-blur-md max-w-[90vw]" id="toastSecurity">
+<span class="material-symbols-outlined text-red-400 text-[20px] shrink-0">security</span>
+<span class="text-xs font-mono font-medium leading-tight text-left" id="toastSecurityMsg">Escudo Anti-Screenshot: Captura bloqueada a negro.</span>
+</div>
 <!-- Header Superior con Logo y Retorno -->
 <header class="w-full bg-[#131313] border-b border-[#222222] sticky top-0 z-40">
 <div class="flex justify-between items-center w-full px-4 md:px-6 max-w-7xl mx-auto h-16">
@@ -852,9 +888,9 @@
       window.open(urlWa, '_blank');
     }
 
-    // 10. Bloqueos Anti-Copia / Anti-Descarga
+    // 10. Bloqueos Anti-Copia / Anti-Descarga y Escudo Anti-Captura
     document.addEventListener('contextmenu', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.watermark-pattern') || e.target.closest('#galleryGrid')) {
+      if (e.target.tagName === 'IMG' || e.target.closest('.watermark-pattern') || e.target.closest('#galleryGrid') || e.target.closest('#photoModal')) {
         e.preventDefault();
         return false;
       }
@@ -866,6 +902,90 @@
         return false;
       }
     });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'PrintScreen' || e.key === 'Snapshot') {
+        activarBlackoutTemporal();
+        mostrarToastSeguridad('🛡️ Captura bloqueada a negro (Blackout Shield Activo).');
+        limpiarPortapapeles();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const key = e.key;
+      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+      const ctrlOrMeta = isMac ? e.metaKey : e.ctrlKey;
+
+      if (key === 'PrintScreen' || key === 'Snapshot') {
+        activarBlackoutTemporal();
+        mostrarToastSeguridad('🛡️ Captura neutralizada por el sistema.');
+        limpiarPortapapeles();
+      }
+
+      if (
+        (ctrlOrMeta && (key === 'p' || key === 'P' || key === 's' || key === 'S' || key === 'u' || key === 'U')) ||
+        (ctrlOrMeta && e.shiftKey && (key === 'I' || key === 'i' || key === 'S' || key === 's' || key === 'C' || key === 'c')) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+        activarBlackoutTemporal();
+        mostrarToastSeguridad('🛡️ Acción bloqueada por derechos de autor.');
+        return false;
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        colapsarTodasLasFotos();
+      } else {
+        desactivarBlackoutManual();
+      }
+    });
+
+    function colapsarTodasLasFotos() {
+      document.querySelectorAll('#galleryGrid img, #photoModal img').forEach(img => {
+        img.classList.add('blackout-active');
+      });
+      const shield = document.getElementById('blackoutShieldOverlay');
+      if (shield) shield.classList.remove('hidden');
+    }
+
+    function activarBlackoutTemporal() {
+      colapsarTodasLasFotos();
+    }
+
+    function desactivarBlackoutManual() {
+      document.querySelectorAll('#galleryGrid img, #photoModal img').forEach(img => {
+        img.classList.remove('blackout-active');
+      });
+      const shield = document.getElementById('blackoutShieldOverlay');
+      if (shield) shield.classList.add('hidden');
+    }
+
+    function limpiarPortapapeles() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('');
+        }
+      } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function mostrarToastSeguridad(msg) {
+      const toast = document.getElementById('toastSecurity');
+      const txt = document.getElementById('toastSecurityMsg');
+      if (!toast || !txt) return;
+
+      txt.textContent = msg;
+      toast.classList.remove('-translate-y-28', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('-translate-y-28', 'opacity-0');
+      }, 3500);
+    }
 
     // Iniciar al cargar
     if (document.readyState === 'loading') {

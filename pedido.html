@@ -615,6 +615,8 @@
       document.getElementById('lbl-unit-imp').innerText = `$${TARIFA_IMPRESA.toLocaleString('es-AR')}`;
       document.getElementById('lbl-unit-dig').innerText = `$${TARIFA_DIGITAL.toLocaleString('es-AR')}`;
 
+      sincronizarTarifasRemito();
+
       // Determinar folder y título de evento con total fidelidad
       eventoFolderId = paramFolder || localStorage.getItem('galeria_activa_id') || localStorage.getItem('pedido_evento_folder') || '';
       eventoTitulo = obtenerTituloEvento();
@@ -973,6 +975,40 @@
       registrarVisitaPedido('whatsapp_click', `Pedido WhatsApp (${ids.length} fotos) - ${eventoTitulo}`);
       const urlWa = `https://wa.me/${WHATSAPP_FOTOGRAFO}?text=${encodeURIComponent(msg)}`;
       window.open(urlWa, '_blank');
+    }
+
+    async function sincronizarTarifasRemito() {
+      try {
+        const SUPABASE_URL = 'https://zbixojacwvanucxlrdcd.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiaXhvamFjd3ZhbnVjeGxyZGNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1MzgxMzQsImV4cCI6MjEwNDExNDEzNH0.Wz35IGTGzdHuHOm2EbTsGSLBZfhw67Wt7UXBbMXek68';
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/configuracion?id=eq.1&select=*`, {
+          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (!res.ok) return;
+        const arr = await res.json();
+        const conf = Array.isArray(arr) ? arr[0] : null;
+        if (!conf) return;
+
+        if (conf.tarifa_impresa !== undefined && Number(conf.tarifa_impresa) > 0) {
+          TARIFA_IMPRESA = Number(conf.tarifa_impresa);
+          localStorage.setItem('tarifa_impresa', String(TARIFA_IMPRESA));
+        }
+        if (conf.tarifa_digital !== undefined && Number(conf.tarifa_digital) > 0) {
+          TARIFA_DIGITAL = Number(conf.tarifa_digital);
+          localStorage.setItem('tarifa_digital', String(TARIFA_DIGITAL));
+        }
+        if (conf.whatsapp) {
+          WHATSAPP_FOTOGRAFO = String(conf.whatsapp).replace(/\D/g, '');
+          localStorage.setItem('numero_whatsapp', WHATSAPP_FOTOGRAFO);
+        }
+
+        const elImp = document.getElementById('lbl-unit-imp');
+        const elDig = document.getElementById('lbl-unit-dig');
+        if (elImp) elImp.innerText = `$${TARIFA_IMPRESA.toLocaleString('es-AR')}`;
+        if (elDig) elDig.innerText = `$${TARIFA_DIGITAL.toLocaleString('es-AR')}`;
+        if (typeof renderizarTabla === 'function') renderizarTabla();
+        if (typeof recalcularTotales === 'function') recalcularTotales();
+      } catch (_) {}
     }
 
     async function registrarVisitaPedido(tipo, detalle) {
