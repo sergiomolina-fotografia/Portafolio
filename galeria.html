@@ -48,6 +48,7 @@
       color: #e5e2e1;
       font-family: 'Manrope', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -65,8 +66,12 @@
     }
 
     /* Blindaje anti-descarga y anti-copia */
-    .unselectable {
+    .unselectable,
+    #galleryGrid img,
+    #photoModal img {
+      -webkit-touch-callout: none !important;
       -webkit-user-drag: none;
+      -webkit-user-select: none;
       user-select: none;
       pointer-events: none;
     }
@@ -576,8 +581,8 @@
               fotosList.push({
                 id: file.id,
                 name: file.name || `Foto_${file.id}`,
-                thumb: `https://lh3.googleusercontent.com/d/${file.id}=w600`,
-                highRes: `https://lh3.googleusercontent.com/d/${file.id}=w1600`
+                thumb: `https://lh3.googleusercontent.com/d/${file.id}=w480`,
+                highRes: `https://lh3.googleusercontent.com/d/${file.id}=w800`
               });
             });
           }
@@ -619,7 +624,7 @@
               alt="${foto.name}" 
               loading="lazy" 
               class="w-full h-full object-cover unselectable group-hover:scale-105 transition-transform duration-300"
-              onerror="this.src='https://lh3.googleusercontent.com/d/${foto.id}'"
+              onerror="this.src='https://lh3.googleusercontent.com/d/${foto.id}=w480'"
             />
             
             <!-- Trama y texto marca de agua -->
