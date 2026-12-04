@@ -170,7 +170,7 @@
         Cargando álbum...
       </h1>
 <p class="text-xs sm:text-sm text-[#c0c7cf] mt-1.5 max-w-3xl leading-relaxed">
-        Seleccioná tus fotografías en formato impreso químico o digital HD. Podés marcar ambas opciones en cada imagen. Al finalizar, confirmá tu pedido directo por WhatsApp con comprobante instantáneo.
+        Seleccioná tus fotografías en formato impreso químico 15x21 cm. Al finalizar, confirmá tu pedido directo por WhatsApp con comprobante instantáneo.
       </p>
 <!-- Banner de Tarifas Sincronizado en Vivo -->
 <div class="mt-4 p-3 sm:p-4 rounded-xl bg-[#181818] border border-[#222222] flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
@@ -179,11 +179,9 @@
 <span class="material-symbols-outlined text-[20px]">payments</span>
 </div>
 <div>
-<div class="text-[#8b9199] text-[11px] uppercase tracking-wider font-semibold">Tarifas Vigentes</div>
+<div class="text-[#8b9199] text-[11px] uppercase tracking-wider font-semibold">Tarifa Vigente</div>
 <div class="font-bold text-white flex items-center gap-2 mt-0.5">
 <span>Copia Impresa 15x21: <strong class="text-[#facc15]" id="lbl-tarifa-impresa">$7.500</strong></span>
-<span class="text-[#8b9199]">•</span>
-<span>Digital HD: <strong class="text-[#38bdf8]" id="lbl-tarifa-digital">$2.500</strong></span>
 </div>
 </div>
 </div>
@@ -245,21 +243,10 @@
 <span class="material-symbols-outlined text-[22px]">close</span>
 </button>
 </div>
-<!-- Área de imagen con marca de agua agresiva y blur protector -->
+<!-- Área de imagen con protección anti-copia -->
 <div class="relative flex-1 w-full max-h-[78vh] flex items-center justify-center my-2 overflow-hidden" onclick="cerrarVisorFondo(event)">
 <!-- Imagen -->
 <img alt="Vista previa oficial" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl unselectable pointer-events-none" id="modalImage" src=""/>
-<!-- Trama protectora y texto de marca de agua -->
-<div class="absolute inset-0 watermark-pattern pointer-events-none flex flex-col items-center justify-center gap-2">
-<div class="bg-black/60 border border-white/20 backdrop-blur-xs px-4 py-2 rounded-lg -rotate-12 text-center shadow-2xl">
-<span class="block font-headline font-extrabold text-white text-xs sm:text-base tracking-widest uppercase">
-            MUESTRA OFICIAL • SERGIO MOLINA
-          </span>
-<span class="block text-[10px] sm:text-xs text-[#38bdf8] font-semibold tracking-wider uppercase mt-0.5">
-            PROHIBIDA SU COPIA O CAPTURA
-          </span>
-</div>
-</div>
 <!-- Navegación lateral táctil y desktop -->
 <button class="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center z-50 active:scale-90 transition-all" onclick="cambiarFoto(-1, event)" type="button">
 <span class="material-symbols-outlined text-[26px]">chevron_left</span>
@@ -669,7 +656,7 @@
         card.id = `card-${foto.id}`;
 
         card.innerHTML = `
-          <!-- Miniatura con Blindaje y Marca de Agua -->
+          <!-- Miniatura con Blindaje Anti-Copia -->
           <div class="relative aspect-[3/2] sm:aspect-square bg-black overflow-hidden cursor-pointer" onclick="abrirVisor(${idx})">
             <img 
               src="${foto.thumb}" 
@@ -678,15 +665,6 @@
               class="w-full h-full object-cover unselectable group-hover:scale-105 transition-transform duration-300"
               onerror="this.src='https://lh3.googleusercontent.com/d/${foto.id}=w480'"
             />
-            
-            <!-- Trama y texto marca de agua -->
-            <div class="absolute inset-0 watermark-pattern pointer-events-none flex items-center justify-center p-2">
-              <div class="bg-black/50 border border-white/20 px-2 py-1 rounded -rotate-12 text-center">
-                <span class="block text-[9px] sm:text-[11px] font-bold text-white uppercase tracking-wider">
-                  Muestra • Sergio Molina
-                </span>
-              </div>
-            </div>
 
             <!-- Identificador de Foto -->
             <div class="absolute bottom-1.5 left-1.5 bg-black/70 backdrop-blur-xs px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-mono text-white">
@@ -694,39 +672,17 @@
             </div>
           </div>
 
-          <!-- Controles de Selección Dual -->
+          <!-- Control de Selección Impresa -->
           <div class="p-2 sm:p-2.5 flex flex-col gap-1.5 bg-[#181818]">
-            <div class="grid grid-cols-2 gap-1.5">
-              
-              <!-- Botón Impresa (Dorado Permanente) -->
-              <button 
-                type="button"
-                id="btn-imp-${foto.id}"
-                onclick="toggleModalidad('${foto.id}', 'impresa')"
-                class="py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold shadow-md shadow-amber-950/40' : 'bg-[#121212] text-[#facc15] border-[#facc15]/40 hover:border-[#facc15]'}"
-              >
-                <span class="flex items-center gap-0.5">
-                  <span class="material-symbols-outlined text-[13px]">${sel.impresa ? 'check_box' : 'check_box_outline_blank'}</span>
-                  <span>Impresa</span>
-                </span>
-                <span class="text-[10px] opacity-90">${formatPrice(TARIFA_IMPRESA)}</span>
-              </button>
-
-              <!-- Botón Digital HD -->
-              <button 
-                type="button"
-                id="btn-dig-${foto.id}"
-                onclick="toggleModalidad('${foto.id}', 'digital')"
-                class="py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.digital ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold shadow-md shadow-sky-950/40' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/40 hover:border-[#38bdf8]'}"
-              >
-                <span class="flex items-center gap-0.5">
-                  <span class="material-symbols-outlined text-[13px]">${sel.digital ? 'check_box' : 'check_box_outline_blank'}</span>
-                  <span>Digital</span>
-                </span>
-                <span class="text-[10px] opacity-90">${formatPrice(TARIFA_DIGITAL)}</span>
-              </button>
-
-            </div>
+            <button 
+              type="button"
+              id="btn-imp-${foto.id}"
+              onclick="toggleModalidad('${foto.id}', 'impresa')"
+              class="w-full py-2 px-2 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold shadow-md shadow-amber-950/40' : 'bg-[#121212] text-[#facc15] border-[#facc15]/40 hover:border-[#facc15]'}"
+            >
+              <span class="material-symbols-outlined text-[14px]">${sel.impresa ? 'check_box' : 'check_box_outline_blank'}</span>
+              <span>Impresa ${formatPrice(TARIFA_IMPRESA)}</span>
+            </button>
           </div>
         `;
 
@@ -810,7 +766,7 @@
       const totalText = document.getElementById('selectionTotalText');
 
       if (countText) {
-        countText.textContent = `${totalFotos} ${totalFotos === 1 ? 'foto elegida' : 'fotos elegidas'} (${cantImpresas} imp. / ${cantDigitales} dig.)`;
+        countText.textContent = `${cantImpresas} ${cantImpresas === 1 ? 'foto impresa elegida' : 'fotos impresas elegidas'}`;
       }
       if (totalText) {
         totalText.textContent = formatPrice(montoTotal);
@@ -867,18 +823,10 @@
         <button 
           type="button" 
           onclick="toggleModalidad('${foto.id}', 'impresa')"
-          class="flex-1 py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold' : 'bg-[#121212] text-[#facc15] border-[#facc15]/50'}"
+          class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold' : 'bg-[#121212] text-[#facc15] border-[#facc15]/50'}"
         >
           <span class="material-symbols-outlined text-[16px]">${sel.impresa ? 'check_box' : 'check_box_outline_blank'}</span>
-          <span>Impresa 15x21 (${formatPrice(TARIFA_IMPRESA)})</span>
-        </button>
-        <button 
-          type="button" 
-          onclick="toggleModalidad('${foto.id}', 'digital')"
-          class="flex-1 py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.digital ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/50'}"
-        >
-          <span class="material-symbols-outlined text-[16px]">${sel.digital ? 'check_box' : 'check_box_outline_blank'}</span>
-          <span>Digital HD (${formatPrice(TARIFA_DIGITAL)})</span>
+          <span>Encargar Impresa 15x21 (${formatPrice(TARIFA_IMPRESA)})</span>
         </button>
       `;
     }
@@ -897,7 +845,7 @@
     function enviarPedidoWhatsApp() {
       const totalSeleccionadas = Object.keys(selecciones).length;
       if (totalSeleccionadas === 0) {
-        alert('Por favor, seleccioná al menos una fotografía (impresa o digital) antes de confirmar tu encargo.');
+        alert('Por favor, seleccioná al menos una fotografía impresa antes de confirmar tu encargo.');
         return;
       }
 
