@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -228,9 +229,10 @@
 </div>
 <button class="text-[11px] text-[#8b9199] hover:text-red-400 underline transition-colors" onclick="limpiarSeleccion()" type="button">Vaciar todo</button>
 </div>
-<!-- Botón de Envío Directo WhatsApp -->
-<div class="w-full sm:w-auto flex items-center gap-2">
-<button class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl bg-[#25d366] hover:bg-[#20ba5a] text-black font-headline font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-black/50 active:scale-95 transition-all" onclick="enviarPedidoWhatsApp()" type="button"><span class="material-symbols-outlined text-[20px]">chat</span><span>Enviar Pedido por WhatsApp</span></button>
+<!-- Botones de Acción: Descarga y Encargo de Impresas por WhatsApp -->
+<div class="w-full sm:w-auto flex flex-col xs:flex-row items-stretch sm:items-center gap-2">
+<button id="btnDescargarZip" class="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl bg-[#005580] hover:bg-[#0077b3] border border-[#0088cc] text-white font-headline font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-black/50 active:scale-95 transition-all" onclick="descargarSeleccionadas()" type="button"><span class="material-symbols-outlined text-[19px]">download</span><span id="txtBtnDescargar">Descargar (0)</span></button>
+<button class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl bg-[#25d366] hover:bg-[#20ba5a] text-black font-headline font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-black/50 active:scale-95 transition-all" onclick="enviarPedidoWhatsApp()" type="button"><span class="material-symbols-outlined text-[20px]">chat</span><span>Encargar Impresas</span></button>
 </div>
 </div>
 </div>
@@ -621,7 +623,8 @@
                 id: file.id,
                 name: file.name || `Foto_${file.id}`,
                 thumb: `https://lh3.googleusercontent.com/d/${file.id}=w480`,
-                highRes: `https://lh3.googleusercontent.com/d/${file.id}=w800`
+                highRes: `https://lh3.googleusercontent.com/d/${file.id}=w800`,
+                originalUrl: `https://lh3.googleusercontent.com/d/${file.id}=s0`
               });
             });
           }
@@ -650,7 +653,7 @@
       grid.classList.remove('hidden');
 
       fotosList.forEach((foto, idx) => {
-        const sel = selecciones[foto.id] || { impresa: false, digital: false };
+        const sel = selecciones[foto.id] || { impresa: false, descarga: false };
         const card = document.createElement('div');
         card.className = 'bg-[#181818] border border-[#242424] hover:border-[#38bdf8]/40 rounded-xl overflow-hidden flex flex-col justify-between transition-all group';
         card.id = `card-${foto.id}`;
@@ -672,16 +675,32 @@
             </div>
           </div>
 
-          <!-- Control de Selección Impresa -->
-          <div class="p-2 sm:p-2.5 flex flex-col gap-1.5 bg-[#181818]">
+          <!-- Selectores al pie: Descarga e Impresa -->
+          <div class="p-2 sm:p-2.5 grid grid-cols-2 gap-1.5 bg-[#181818]">
+            <button 
+              type="button"
+              id="btn-desc-${foto.id}"
+              onclick="toggleModalidad('${foto.id}', 'descarga')"
+              class="py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.descarga ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold shadow-md shadow-sky-950/40' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/40 hover:border-[#38bdf8]'}"
+            >
+              <span class="flex items-center gap-0.5">
+                <span class="material-symbols-outlined text-[13px]">${sel.descarga ? 'check_box' : 'download'}</span>
+                <span>Descargar</span>
+              </span>
+              <span class="text-[10px] opacity-90">${sel.descarga ? 'Elegida' : 'HD Original'}</span>
+            </button>
+
             <button 
               type="button"
               id="btn-imp-${foto.id}"
               onclick="toggleModalidad('${foto.id}', 'impresa')"
-              class="w-full py-2 px-2 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold shadow-md shadow-amber-950/40' : 'bg-[#121212] text-[#facc15] border-[#facc15]/40 hover:border-[#facc15]'}"
+              class="py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold shadow-md shadow-amber-950/40' : 'bg-[#121212] text-[#facc15] border-[#facc15]/40 hover:border-[#facc15]'}"
             >
-              <span class="material-symbols-outlined text-[14px]">${sel.impresa ? 'check_box' : 'check_box_outline_blank'}</span>
-              <span>Impresa ${formatPrice(TARIFA_IMPRESA)}</span>
+              <span class="flex items-center gap-0.5">
+                <span class="material-symbols-outlined text-[13px]">${sel.impresa ? 'check_box' : 'print'}</span>
+                <span>Impresa</span>
+              </span>
+              <span class="text-[10px] opacity-90">${formatPrice(TARIFA_IMPRESA)}</span>
             </button>
           </div>
         `;
@@ -692,52 +711,50 @@
       actualizarResumenSeleccion();
     }
 
-    // 6. Manejo de Selección Dual por Fotografía
+    // 6. Manejo de Selección Dual por Fotografía (Descarga / Impresa)
     function toggleModalidad(fotoId, modalidad) {
       const foto = fotosList.find(f => f.id === fotoId);
       if (!foto) return;
 
       if (!selecciones[fotoId]) {
-        selecciones[fotoId] = { impresa: false, digital: false, name: foto.name };
+        selecciones[fotoId] = { impresa: false, descarga: false, name: foto.name };
       }
 
       selecciones[fotoId][modalidad] = !selecciones[fotoId][modalidad];
 
-      // Si ninguna está marcada, deseleccionar
-      if (!selecciones[fotoId].impresa && !selecciones[fotoId].digital) {
+      if (!selecciones[fotoId].impresa && !selecciones[fotoId].descarga) {
         delete selecciones[fotoId];
       }
 
-      // Actualizar tarjeta
       actualizarBotonCard(fotoId);
       actualizarResumenSeleccion();
       actualizarModalControls();
     }
 
     function actualizarBotonCard(fotoId) {
-      const sel = selecciones[fotoId] || { impresa: false, digital: false };
+      const sel = selecciones[fotoId] || { impresa: false, descarga: false };
       const btnImp = document.getElementById(`btn-imp-${fotoId}`);
-      const btnDig = document.getElementById(`btn-dig-${fotoId}`);
+      const btnDesc = document.getElementById(`btn-desc-${fotoId}`);
+
+      if (btnDesc) {
+        btnDesc.className = `py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.descarga ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold shadow-md shadow-sky-950/40' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/40 hover:border-[#38bdf8]'}`;
+        btnDesc.innerHTML = `
+          <span class="flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-[13px]">${sel.descarga ? 'check_box' : 'download'}</span>
+            <span>Descargar</span>
+          </span>
+          <span class="text-[10px] opacity-90">${sel.descarga ? 'Elegida' : 'HD Original'}</span>
+        `;
+      }
 
       if (btnImp) {
         btnImp.className = `py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold shadow-md shadow-amber-950/40' : 'bg-[#121212] text-[#facc15] border-[#facc15]/40 hover:border-[#facc15]'}`;
         btnImp.innerHTML = `
           <span class="flex items-center gap-0.5">
-            <span class="material-symbols-outlined text-[13px]">${sel.impresa ? 'check_box' : 'check_box_outline_blank'}</span>
+            <span class="material-symbols-outlined text-[13px]">${sel.impresa ? 'check_box' : 'print'}</span>
             <span>Impresa</span>
           </span>
           <span class="text-[10px] opacity-90">${formatPrice(TARIFA_IMPRESA)}</span>
-        `;
-      }
-
-      if (btnDig) {
-        btnDig.className = `py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.digital ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold shadow-md shadow-sky-950/40' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/40 hover:border-[#38bdf8]'}`;
-        btnDig.innerHTML = `
-          <span class="flex items-center gap-0.5">
-            <span class="material-symbols-outlined text-[13px]">${sel.digital ? 'check_box' : 'check_box_outline_blank'}</span>
-            <span>Digital</span>
-          </span>
-          <span class="text-[10px] opacity-90">${formatPrice(TARIFA_DIGITAL)}</span>
         `;
       }
     }
@@ -752,24 +769,27 @@
     // 7. Cálculo y Resumen Total
     function actualizarResumenSeleccion() {
       let cantImpresas = 0;
-      let cantDigitales = 0;
+      let cantDescargas = 0;
 
       Object.values(selecciones).forEach(s => {
         if (s.impresa) cantImpresas++;
-        if (s.digital) cantDigitales++;
+        if (s.descarga) cantDescargas++;
       });
 
-      const totalFotos = Object.keys(selecciones).length;
-      const montoTotal = (cantImpresas * TARIFA_IMPRESA) + (cantDigitales * TARIFA_DIGITAL);
+      const montoTotal = cantImpresas * TARIFA_IMPRESA;
 
       const countText = document.getElementById('selectionCountText');
       const totalText = document.getElementById('selectionTotalText');
+      const txtDesc = document.getElementById('txtBtnDescargar');
 
       if (countText) {
-        countText.textContent = `${cantImpresas} ${cantImpresas === 1 ? 'foto impresa elegida' : 'fotos impresas elegidas'}`;
+        countText.textContent = `${cantImpresas} imp. · ${cantDescargas} desc.`;
       }
       if (totalText) {
         totalText.textContent = formatPrice(montoTotal);
+      }
+      if (txtDesc) {
+        txtDesc.textContent = `Descargar (${cantDescargas})`;
       }
     }
 
@@ -817,16 +837,24 @@
       if (!box || fotosList.length === 0) return;
       const foto = fotosList[modalIndex];
       if (!foto) return;
-      const sel = selecciones[foto.id] || { impresa: false, digital: false };
+      const sel = selecciones[foto.id] || { impresa: false, descarga: false };
 
       box.innerHTML = `
+        <button 
+          type="button" 
+          onclick="toggleModalidad('${foto.id}', 'descarga')"
+          class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.descarga ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/50'}"
+        >
+          <span class="material-symbols-outlined text-[16px]">${sel.descarga ? 'check_box' : 'download'}</span>
+          <span>${sel.descarga ? 'Descarga Elegida' : 'Descargar HD'}</span>
+        </button>
         <button 
           type="button" 
           onclick="toggleModalidad('${foto.id}', 'impresa')"
           class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold' : 'bg-[#121212] text-[#facc15] border-[#facc15]/50'}"
         >
-          <span class="material-symbols-outlined text-[16px]">${sel.impresa ? 'check_box' : 'check_box_outline_blank'}</span>
-          <span>Encargar Impresa 15x21 (${formatPrice(TARIFA_IMPRESA)})</span>
+          <span class="material-symbols-outlined text-[16px]">${sel.impresa ? 'check_box' : 'print'}</span>
+          <span>Impresa (${formatPrice(TARIFA_IMPRESA)})</span>
         </button>
       `;
     }
@@ -841,51 +869,95 @@
       }
     });
 
-    // 9. Confirmación y Envío Formal de Pedido vía WhatsApp
-    function enviarPedidoWhatsApp() {
-      const totalSeleccionadas = Object.keys(selecciones).length;
-      if (totalSeleccionadas === 0) {
-        alert('Por favor, seleccioná al menos una fotografía impresa antes de confirmar tu encargo.');
+    // 9. Descarga directa / ZIP y Encargo de Impresas vía WhatsApp
+    async function descargarSeleccionadas() {
+      const ids = Object.keys(selecciones).filter(id => selecciones[id] && selecciones[id].descarga);
+      if (ids.length === 0) {
+        alert('Por favor, marcá al menos una foto con el botón "Descargar" para bajarla.');
         return;
       }
 
-      const listaImpresas = [];
-      const listaDigitales = [];
+      const fotos = ids.map(id => fotosList.find(f => f.id === id)).filter(Boolean);
+      const btn = document.getElementById('btnDescargarZip');
+      const txt = document.getElementById('txtBtnDescargar');
+      if (btn) btn.disabled = true;
 
-      Object.values(selecciones).forEach(s => {
-        if (s.impresa) listaImpresas.push(s.name);
-        if (s.digital) listaDigitales.push(s.name);
-      });
+      registrarMetrica('descarga_discreta', { total_fotos: fotos.length });
 
-      const montoImpresas = listaImpresas.length * TARIFA_IMPRESA;
-      const montoDigitales = listaDigitales.length * TARIFA_DIGITAL;
-      const totalFinal = montoImpresas + montoDigitales;
+      try {
+        if (fotos.length === 1) {
+          const f = fotos[0];
+          if (txt) txt.textContent = 'Descargando...';
+          try {
+            const resp = await fetch(f.originalUrl || `https://lh3.googleusercontent.com/d/${f.id}=s0`);
+            if (!resp.ok) throw new Error('Error descarga');
+            const blob = await resp.blob();
+            const urlBlob = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = urlBlob;
+            a.download = f.name.endsWith('.jpg') ? f.name : `${f.name}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(urlBlob), 2000);
+          } catch (_) {
+            window.location.href = `https://drive.google.com/uc?export=download&id=${f.id}`;
+          }
+        } else {
+          const zip = new JSZip();
+          for (let i = 0; i < fotos.length; i++) {
+            const f = fotos[i];
+            if (txt) txt.textContent = `Descargando ${i + 1}/${fotos.length}...`;
+            try {
+              const resp = await fetch(f.originalUrl || `https://lh3.googleusercontent.com/d/${f.id}=s0`);
+              const blob = await resp.blob();
+              const nombre = f.name.endsWith('.jpg') ? f.name : `${f.name}.jpg`;
+              zip.file(nombre, blob);
+            } catch (_) {}
+          }
+          if (txt) txt.textContent = 'Generando ZIP...';
+          const content = await zip.generateAsync({ type: 'blob' });
+          const urlZip = URL.createObjectURL(content);
+          const a = document.createElement('a');
+          a.href = urlZip;
+          a.download = `${(currentAlbumTitle || 'Galeria').replace(/[^a-zA-Z0-9]/g, '_')}_Fotos_HD.zip`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(urlZip), 4000);
+        }
+      } catch (e) {
+        alert('No se pudo completar la descarga. Reintentá por favor.');
+      } finally {
+        if (btn) btn.disabled = false;
+        actualizarResumenSeleccion();
+      }
+    }
 
-      // Registrar métrica de clic a WhatsApp
+    function enviarPedidoWhatsApp() {
+      const listaImpresas = Object.values(selecciones)
+        .filter(s => s && s.impresa)
+        .map(s => s.name);
+
+      if (listaImpresas.length === 0) {
+        alert('Por favor, marcá al menos una fotografía con el botón "Impresa" antes de confirmar tu encargo.');
+        return;
+      }
+
+      const totalFinal = listaImpresas.length * TARIFA_IMPRESA;
+
       registrarMetrica('clic_whatsapp', {
-        total_fotos: totalSeleccionadas,
+        total_fotos: listaImpresas.length,
         cant_impresas: listaImpresas.length,
-        cant_digitales: listaDigitales.length,
+        cant_digitales: 0,
         monto_estimado: totalFinal
       });
 
-      let mensaje = `Hola Sergio Ricardo Molina, quiero encargarte estas fotos:\n`;
+      let mensaje = `Hola Sergio Ricardo Molina, quiero encargarte estas fotos impresas:\n`;
       mensaje += `*Evento:* ${currentAlbumTitle}\n\n`;
-
-      if (listaImpresas.length > 0) {
-        mensaje += `📸 *COPIAS IMPRESAS 15x21 cm* (${formatPrice(TARIFA_IMPRESA)} c/u):\n`;
-        mensaje += `• Cantidad: ${listaImpresas.length} foto(s)\n`;
-        mensaje += `• Archivos: ${listaImpresas.join(', ')}\n`;
-        mensaje += `• Subtotal: ${formatPrice(montoImpresas)}\n\n`;
-      }
-
-      if (listaDigitales.length > 0) {
-        mensaje += `💻 *ARCHIVOS DIGITALES HD* (${formatPrice(TARIFA_DIGITAL)} c/u):\n`;
-        mensaje += `• Cantidad: ${listaDigitales.length} foto(s)\n`;
-        mensaje += `• Archivos: ${listaDigitales.join(', ')}\n`;
-        mensaje += `• Subtotal: ${formatPrice(montoDigitales)}\n\n`;
-      }
-
+      mensaje += `📸 *COPIAS IMPRESAS 15x21 cm* (${formatPrice(TARIFA_IMPRESA)} c/u):\n`;
+      mensaje += `• Cantidad: ${listaImpresas.length} foto(s)\n`;
+      mensaje += `• Archivos: ${listaImpresas.join(', ')}\n\n`;
       mensaje += `💰 *TOTAL ESTIMADO:* ${formatPrice(totalFinal)}\n\n`;
       mensaje += `¿Me confirmas los datos de pago y plazos de entrega? Muchas gracias.`;
 
