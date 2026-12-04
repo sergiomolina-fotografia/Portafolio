@@ -376,11 +376,9 @@
         }
       }
 
-      // Filtrar estrictamente solo las galerías públicas (sin password y con es_privada = false)
-      const publicas = eventos.filter(item => {
-        const esPrivada = item.es_privada === true || (item.password && String(item.password).trim().length > 0);
-        return !esPrivada;
-      });
+      // Mostrar galerías Públicas (es_privada = false, sin password) y Discretas (es_privada = false, con password)
+      // Excluir estrictamente las Privadas (es_privada = true)
+      const publicas = eventos.filter(item => item.es_privada !== true);
 
       // Deduplicación estricta por ID de Google Drive para evitar tarjetas repetidas
       const mapaDeduplicado = new Map();
@@ -409,15 +407,18 @@
       grid.innerHTML = eventosFinales.map(item => {
         const folderId = extraerIdDrive(item.drive_url) || item.id;
         const titulo = item.titulo || 'Evento Escolar Oficial';
+        const esDiscreta = !!(item.password && String(item.password).trim().length > 0);
         let portada = item.portada_url || item.portada || '';
         if (!portada && folderId) {
           portada = `https://lh3.googleusercontent.com/d/${folderId}=w800`;
         }
 
-        const linkUrl = `galeria.html?id=${encodeURIComponent(folderId)}&titulo=${encodeURIComponent(titulo)}`;
+        const linkUrl = esDiscreta
+          ? `discretas.html?id=${encodeURIComponent(folderId)}&titulo=${encodeURIComponent(titulo)}`
+          : `galeria.html?id=${encodeURIComponent(folderId)}&titulo=${encodeURIComponent(titulo)}`;
 
         return `
-          <a href="${linkUrl}" class="card-zoom group flex flex-col bg-[#1a1a1a] rounded-xl border border-neutral-800 overflow-hidden hover:border-sky-500/80 transition-all duration-300 shadow-lg cursor-pointer block text-decoration-none">
+          <a href="${linkUrl}" class="card-zoom group flex flex-col bg-[#1a1a1a] rounded-xl border border-neutral-800 overflow-hidden hover:border-${esDiscreta ? 'purple-500/80' : 'sky-500/80'} transition-all duration-300 shadow-lg cursor-pointer block text-decoration-none">
             <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#111111] border-b border-neutral-800">
               ${portada ? `
                 <img src="${portada}" alt="${titulo}" class="card-img w-full h-full object-cover transition-transform duration-500 ease-out" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\\'flex flex-col items-center justify-center h-full text-neutral-500 text-xs gap-1\\\'><span class=\\\'material-symbols-outlined text-[28px]\\\'>school</span><span>Galería Oficial</span></div>'">
@@ -427,20 +428,20 @@
                   <span>Galería Oficial</span>
                 </div>
               `}
-              <div class="absolute top-2.5 left-2.5 flex items-center gap-1 bg-[#111111]/90 backdrop-blur-md border border-neutral-700 px-2.5 py-0.5 rounded-full text-sky-400 shadow-sm text-[10px] font-semibold tracking-wider uppercase">
-                <span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">verified</span>
-                <span>Galería Oficial</span>
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1 bg-[#111111]/90 backdrop-blur-md border ${esDiscreta ? 'border-purple-500/60 text-purple-300' : 'border-neutral-700 text-sky-400'} px-2.5 py-0.5 rounded-full shadow-sm text-[10px] font-semibold tracking-wider uppercase">
+                <span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">${esDiscreta ? 'lock' : 'verified'}</span>
+                <span>${esDiscreta ? 'Con Clave' : 'Galería Oficial'}</span>
               </div>
             </div>
             <div class="p-4 sm:p-5 flex flex-col flex-grow justify-between bg-[#1a1a1a]">
               <div>
-                <h3 class="font-['Raleway'] text-base sm:text-lg font-bold text-white group-hover:text-sky-300 transition-colors duration-200 line-clamp-2 leading-snug">
+                <h3 class="font-['Raleway'] text-base sm:text-lg font-bold text-white group-hover:text-${esDiscreta ? 'purple-300' : 'sky-300'} transition-colors duration-200 line-clamp-2 leading-snug">
                   ${titulo}
                 </h3>
               </div>
               <div class="pt-3 mt-3 border-t border-neutral-800/80 flex items-center justify-between">
-                <span class="text-[11px] text-sky-400 font-semibold tracking-wider uppercase group-hover:underline flex items-center gap-1">
-                  Ver Álbum <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                <span class="text-[11px] ${esDiscreta ? 'text-purple-300' : 'text-sky-400'} font-semibold tracking-wider uppercase group-hover:underline flex items-center gap-1">
+                  ${esDiscreta ? 'Ingresar con Clave' : 'Ver Álbum'} <span class="material-symbols-outlined text-sm">${esDiscreta ? 'key' : 'arrow_forward'}</span>
                 </span>
               </div>
             </div>

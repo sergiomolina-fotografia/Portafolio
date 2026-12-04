@@ -861,7 +861,8 @@
           const driveRaw = match.drive_url || match.url_drive || match.folder_id || '';
           const folderId = extraerId(driveRaw) || driveRaw || 'privada';
           const titulo = match.titulo || 'Tu Sesión Privada';
-          window.location.href = 'privadas.html?id=' + encodeURIComponent(folderId) + '&folder=' + encodeURIComponent(folderId) + '&titulo=' + encodeURIComponent(titulo) + '&key=' + encodeURIComponent(pass);
+          const destinoPagina = (match.es_privada === false) ? 'discretas.html' : 'privadas.html';
+          window.location.href = destinoPagina + '?id=' + encodeURIComponent(folderId) + '&folder=' + encodeURIComponent(folderId) + '&titulo=' + encodeURIComponent(titulo) + '&key=' + encodeURIComponent(pass);
           return;
         }
       } catch (_) {}
@@ -888,7 +889,8 @@
             const driveRaw = evento.drive_url || evento.url_drive || evento.enlace_drive || evento.folder_id || evento.id || '';
             const folderId = extraerId(driveRaw) || driveRaw;
             const titulo = evento.titulo || evento.nombre || 'Tu Sesión Privada';
-            window.location.href = 'privadas.html?id=' + encodeURIComponent(folderId) + '&folder=' + encodeURIComponent(folderId) + '&titulo=' + encodeURIComponent(titulo) + '&key=' + encodeURIComponent(pass);
+            const destinoPagina = (evento.es_privada === false) ? 'discretas.html' : 'privadas.html';
+            window.location.href = destinoPagina + '?id=' + encodeURIComponent(folderId) + '&folder=' + encodeURIComponent(folderId) + '&titulo=' + encodeURIComponent(titulo) + '&key=' + encodeURIComponent(pass);
             return;
           }
         }

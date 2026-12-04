@@ -295,6 +295,114 @@
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
+    .btn-card-impresa {
+      grid-column: span 2;
+      background: #1a1a1a;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #facc15;
+      border-radius: 8px;
+      padding: 8px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-card-impresa:hover {
+      background: rgba(250, 204, 21, 0.12);
+      border-color: #facc15;
+    }
+    .btn-card-impresa:active { transform: scale(0.97); }
+
+    .tarjeta-foto-privada.impresa-elegida {
+      border-color: #facc15;
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35);
+    }
+    .tarjeta-foto-privada.impresa-elegida .btn-card-impresa {
+      background: #facc15;
+      border-color: #facc15;
+      color: #111111;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+    }
+
+    .banner-tarifas-privada {
+      background: #181818;
+      border: 1px solid #262626;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: #c0c7cf;
+    }
+    .barra-impresas-flotante {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 860px;
+      background: rgba(20, 20, 20, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid #facc15;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 955;
+      flex-wrap: wrap;
+    }
+    .btn-encargar-wsp {
+      background: #25d366;
+      color: #111111;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-encargar-wsp:hover { filter: brightness(1.06); }
+    .btn-encargar-wsp:active { transform: scale(0.97); }
+    .btn-visor-impresa {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 17, 17, 0.9);
+      border: 1px solid #facc15;
+      color: #facc15;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 1010;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+    }
+    .btn-visor-impresa.activo {
+      background: #facc15;
+      color: #111111;
+    }
+
     /* ESTADOS DE CARGA Y MENSAJES */
     .estado-mensaje-box {
       grid-column: 1 / -1;
@@ -556,6 +664,16 @@
 <span>Fotografías sin marcas de agua</span>
 </div>
 </div>
+<!-- BANNER DE TARIFAS OFICIALES SINCRONIZADO CON PANEL -->
+<div class="banner-tarifas-privada">
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<span class="material-symbols-outlined" style="font-size: 18px; color:#facc15;">print</span>
+<span>Tarifas Vigentes · Copia Impresa 15x21: <strong id="lbl-tarifa-impresa" style="color:#facc15;">$7.500</strong></span>
+<span style="color:#555;">•</span>
+<span>Digital HD: <strong id="lbl-tarifa-digital" style="color:#38bdf8;">$2.500</strong></span>
+</div>
+<span style="font-size:0.75rem; color:#8b9199;">Marcá las fotos que quieras encargar en papel y pedilas por WhatsApp</span>
+</div>
 <!-- CUADRÍCULA DE FOTOS PRIVADAS (CON BOTONES "DESCARGAR" Y "SELECCIONAR") -->
 <div class="grid-fotos-privadas" id="contenedor-fotos-privadas">
 <div class="estado-mensaje-box">
@@ -594,12 +712,30 @@
 <span id="txt-btn-zip">Descargar Lote en ZIP</span>
 </button>
 </div>
+<!-- BARRA FLOTANTE DE PEDIDO DE IMPRESAS POR WHATSAPP -->
+<div class="barra-impresas-flotante" id="barra-impresas-flotante">
+<div class="resumen-seleccion-zip">
+<div style="display:flex; align-items:center; gap:8px;">
+<span class="badge-contador-zip" id="lbl-contador-impresas" style="background:#facc15; color:#111111;">0 impresas</span>
+<span id="lbl-total-impresas" style="font-size:0.9rem; color:#ffffff; font-weight:700; font-family:monospace;">$0</span>
+</div>
+<button class="btn-vaciar-seleccion" onclick="vaciarImpresas()">Limpiar</button>
+</div>
+<button class="btn-encargar-wsp" onclick="enviarPedidoImpresasWhatsApp()" type="button">
+<span class="material-symbols-outlined" style="font-size: 19px;">chat</span>
+<span>Encargar Impresas por WhatsApp</span>
+</button>
+</div>
 <!-- VISOR MODAL AMPLIO -->
 <div class="modal-visor" id="modal-visor" onclick="cerrarVisorFondo(event)">
 <span class="btn-cerrar-visor" onclick="cerrarVisor()">✕</span>
 <span class="btn-nav-visor btn-nav-prev" onclick="cambiarFoto(-1, event)">❮</span>
 <img alt="Vista Previa en Alta Resolución" id="img-ampliada" src=""/>
 <span class="btn-nav-visor btn-nav-next" onclick="cambiarFoto(1, event)">❯</span>
+<button class="btn-visor-impresa" id="btn-visor-impresa" onclick="toggleImpresaDesdeVisor(event)" type="button">
+<span class="material-symbols-outlined" style="font-size:18px;">print</span>
+<span id="txt-visor-impresa">Encargar Impresa ($7.500)</span>
+</button>
 </div>
 <footer class="text-center">
 <p>© Sergio Ricardo Molina · Fotografía Profesional · Mendoza, Argentina</p>
@@ -667,8 +803,87 @@
 
     let listaFotos = [];
     let seleccionadas = new Set();
+    let impresasSeleccionadas = new Set();
     let indiceVisor = 0;
     let tituloActual = 'Tu Sesión Privada';
+    let TARIFA_IMPRESA = 7500;
+    let TARIFA_DIGITAL = 2500;
+    let WHATSAPP_OFICIAL = '5492613175222';
+
+    function parseNumeric(val) {
+      const clean = String(val).replace(/\D/g, '');
+      return clean ? parseInt(clean, 10) : 0;
+    }
+
+    function formatPrice(val) {
+      return '$' + (parseNumeric(val) || 0).toLocaleString('es-AR');
+    }
+
+    function actualizarTarifasUI() {
+      const elImp = document.getElementById('lbl-tarifa-impresa');
+      const elDig = document.getElementById('lbl-tarifa-digital');
+      if (elImp) elImp.innerText = formatPrice(TARIFA_IMPRESA);
+      if (elDig) elDig.innerText = formatPrice(TARIFA_DIGITAL);
+      document.querySelectorAll('[id^="txt-impresa-"]').forEach(el => {
+        const id = el.id.replace('txt-impresa-', '');
+        el.innerText = impresasSeleccionadas.has(id)
+          ? `Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})`
+          : `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
+      });
+      actualizarBarraImpresas();
+      actualizarBotonVisorImpresa();
+    }
+
+    async function sincronizarTarifasPrivadas() {
+      const localImp = localStorage.getItem('tarifa_impresa');
+      const localDig = localStorage.getItem('tarifa_digital');
+      const localWa = localStorage.getItem('numero_whatsapp');
+      if (localImp) TARIFA_IMPRESA = parseNumeric(localImp) || 7500;
+      if (localDig) TARIFA_DIGITAL = parseNumeric(localDig) || 2500;
+      if (localWa) WHATSAPP_OFICIAL = localWa.replace(/\D/g, '');
+      actualizarTarifasUI();
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/configuracion?id=eq.1&select=*`, {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+        });
+        if (!res.ok) return;
+        const arr = await res.json();
+        const conf = Array.isArray(arr) ? arr[0] : null;
+        if (!conf) return;
+        if (conf.tarifa_impresa !== undefined && parseNumeric(conf.tarifa_impresa) > 0) {
+          TARIFA_IMPRESA = parseNumeric(conf.tarifa_impresa);
+          localStorage.setItem('tarifa_impresa', String(TARIFA_IMPRESA));
+        }
+        if (conf.tarifa_digital !== undefined && parseNumeric(conf.tarifa_digital) > 0) {
+          TARIFA_DIGITAL = parseNumeric(conf.tarifa_digital);
+          localStorage.setItem('tarifa_digital', String(TARIFA_DIGITAL));
+        }
+        if (conf.whatsapp) {
+          WHATSAPP_OFICIAL = String(conf.whatsapp).replace(/\D/g, '');
+          localStorage.setItem('numero_whatsapp', WHATSAPP_OFICIAL);
+        }
+        actualizarTarifasUI();
+      } catch (_) {}
+    }
+
+    if ('BroadcastChannel' in window) {
+      const channel = new BroadcastChannel('tarifas_escolar_channel');
+      channel.onmessage = (e) => {
+        if (e.data && e.data.type === 'TARIFAS_UPDATED') {
+          if (e.data.tarifa_impresa) TARIFA_IMPRESA = parseNumeric(e.data.tarifa_impresa);
+          if (e.data.tarifa_digital) TARIFA_DIGITAL = parseNumeric(e.data.tarifa_digital);
+          if (e.data.whatsapp) WHATSAPP_OFICIAL = String(e.data.whatsapp).replace(/\D/g, '');
+          actualizarTarifasUI();
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'tarifa_impresa' || e.key === 'tarifa_digital' || e.key === 'numero_whatsapp') {
+        sincronizarTarifasPrivadas();
+      }
+    });
 
     // REGISTRO DE ANALÍTICA EN SUPABASE
     async function registrarMetrica(tipo, detalle) {
@@ -841,6 +1056,11 @@
               <span class="material-symbols-outlined" style="font-size: 16px;" id="icon-select-${foto.id}">check_box_outline_blank</span>
               <span id="txt-select-${foto.id}">Seleccionar</span>
             </button>
+            <!-- 3. BOTÓN PARA ENCARGAR COPIA IMPRESA 15x21 -->
+            <button class="btn-card-impresa" id="btn-impresa-${foto.id}" onclick="toggleImpresaFoto('${foto.id}', event)" title="Encargar copia impresa 15x21">
+              <span class="material-symbols-outlined" style="font-size: 16px;" id="icon-impresa-${foto.id}">print</span>
+              <span id="txt-impresa-${foto.id}">${impresasSeleccionadas.has(foto.id) ? `Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})` : `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`}</span>
+            </button>
           </div>
         `;
         contenedor.appendChild(tarjeta);
@@ -913,6 +1133,109 @@
       } else {
         barra.style.display = 'none';
       }
+      posicionarBarrasInferiores();
+    }
+
+    function posicionarBarrasInferiores() {
+      const barraZip = document.getElementById('barra-zip-flotante');
+      const barraImp = document.getElementById('barra-impresas-flotante');
+      if (!barraZip || !barraImp) return;
+      const zipVisible = barraZip.style.display === 'flex';
+      const impVisible = barraImp.style.display === 'flex';
+      if (zipVisible && impVisible) {
+        barraImp.style.bottom = '82px';
+      } else {
+        barraImp.style.bottom = '14px';
+      }
+    }
+
+    function toggleImpresaFoto(id, event) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(`card-privada-${id}`);
+      const txt = document.getElementById(`txt-impresa-${id}`);
+      const icon = document.getElementById(`icon-impresa-${id}`);
+
+      if (impresasSeleccionadas.has(id)) {
+        impresasSeleccionadas.delete(id);
+        if (card) card.classList.remove('impresa-elegida');
+        if (icon) icon.innerText = 'print';
+        if (txt) txt.innerText = `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
+      } else {
+        impresasSeleccionadas.add(id);
+        if (card) card.classList.add('impresa-elegida');
+        if (icon) icon.innerText = 'check_circle';
+        if (txt) txt.innerText = `Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})`;
+      }
+      actualizarBarraImpresas();
+      actualizarBotonVisorImpresa();
+    }
+
+    function toggleImpresaDesdeVisor(event) {
+      if (event) event.stopPropagation();
+      const foto = listaFotos[indiceVisor];
+      if (!foto) return;
+      toggleImpresaFoto(foto.id, event);
+    }
+
+    function actualizarBotonVisorImpresa() {
+      const btn = document.getElementById('btn-visor-impresa');
+      const txt = document.getElementById('txt-visor-impresa');
+      if (!btn || !txt || !listaFotos || listaFotos.length === 0) return;
+      const foto = listaFotos[indiceVisor];
+      if (!foto) return;
+      const elegida = impresasSeleccionadas.has(foto.id);
+      btn.classList.toggle('activo', elegida);
+      txt.innerText = elegida
+        ? `✓ Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})`
+        : `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
+    }
+
+    function actualizarBarraImpresas() {
+      const barra = document.getElementById('barra-impresas-flotante');
+      const lblCant = document.getElementById('lbl-contador-impresas');
+      const lblTotal = document.getElementById('lbl-total-impresas');
+      if (!barra) return;
+      const cant = impresasSeleccionadas.size;
+      if (cant > 0) {
+        barra.style.display = 'flex';
+        if (lblCant) lblCant.innerText = `${cant} ${cant === 1 ? 'impresa' : 'impresas'}`;
+        if (lblTotal) lblTotal.innerText = formatPrice(cant * TARIFA_IMPRESA);
+      } else {
+        barra.style.display = 'none';
+      }
+      posicionarBarrasInferiores();
+    }
+
+    function vaciarImpresas() {
+      impresasSeleccionadas.clear();
+      document.querySelectorAll('.tarjeta-foto-privada').forEach(c => c.classList.remove('impresa-elegida'));
+      document.querySelectorAll('[id^="icon-impresa-"]').forEach(i => i.innerText = 'print');
+      document.querySelectorAll('[id^="txt-impresa-"]').forEach(t => {
+        t.innerText = `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
+      });
+      actualizarBarraImpresas();
+      actualizarBotonVisorImpresa();
+    }
+
+    function enviarPedidoImpresasWhatsApp() {
+      if (impresasSeleccionadas.size === 0) return;
+      const fotosElegidas = Array.from(impresasSeleccionadas)
+        .map(id => listaFotos.find(f => f.id === id))
+        .filter(Boolean);
+      const nombres = fotosElegidas.map(f => f.name);
+      const total = nombres.length * TARIFA_IMPRESA;
+
+      registrarMetrica('whatsapp_click', `Pedido Impresas Privada (${nombres.length} fotos)`);
+
+      let mensaje = `Hola Sergio Ricardo Molina, quiero encargar copias impresas de mi galería privada:\n`;
+      mensaje += `*Álbum:* ${tituloActual}\n\n`;
+      mensaje += `📸 *COPIAS IMPRESAS 15x21 cm* (${formatPrice(TARIFA_IMPRESA)} c/u):\n`;
+      mensaje += `• Cantidad: ${nombres.length} foto(s)\n`;
+      mensaje += `• Archivos: ${nombres.join(', ')}\n\n`;
+      mensaje += `💰 *TOTAL ESTIMADO:* ${formatPrice(total)}\n\n`;
+      mensaje += `¿Me confirmás los datos de pago y plazos de entrega? Muchas gracias.`;
+
+      window.open(`https://wa.me/${WHATSAPP_OFICIAL}?text=${encodeURIComponent(mensaje)}`, '_blank');
     }
 
     function vaciarSeleccion() {
@@ -987,6 +1310,7 @@
       indiceVisor = index;
       document.getElementById('img-ampliada').src = listaFotos[indiceVisor].full;
       document.getElementById('modal-visor').style.display = 'flex';
+      actualizarBotonVisorImpresa();
       registrarMetrica('visor_privado', `Foto: ${listaFotos[indiceVisor].name}`);
     }
 
@@ -1004,6 +1328,7 @@
       if (indiceVisor >= listaFotos.length) indiceVisor = 0;
       else if (indiceVisor < 0) indiceVisor = listaFotos.length - 1;
       document.getElementById('img-ampliada').src = listaFotos[indiceVisor].full;
+      actualizarBotonVisorImpresa();
     }
 
     document.addEventListener('keydown', (e) => {
@@ -1061,6 +1386,9 @@
       `;
     }
 
-    document.addEventListener('DOMContentLoaded', iniciarSesionPrivada);
+    document.addEventListener('DOMContentLoaded', () => {
+      sincronizarTarifasPrivadas();
+      iniciarSesionPrivada();
+    });
   </script>
 </body></html>
