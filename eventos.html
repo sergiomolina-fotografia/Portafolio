@@ -480,31 +480,39 @@
 
       let albumEncontrado = null;
 
+      function coincideClaveLista(passwordField, inputKey) {
+        if (!passwordField || !inputKey) return false;
+        const target = String(inputKey).trim().toLowerCase();
+        if (!target) return false;
+        return String(passwordField).split(',').map(k => k.trim().toLowerCase()).filter(Boolean).includes(target);
+      }
+
       if (supabaseClient) {
         try {
-          let { data, error } = await supabaseClient
+          let { data } = await supabaseClient
             .from('galeria')
             .select('*')
-            .ilike('password', pass);
+            .ilike('password', `%${pass}%`);
 
-          if ((!data || data.length === 0) && !error) {
+          albumEncontrado = Array.isArray(data) ? data.find(r => coincideClaveLista(r.password, pass)) : null;
+
+          if (!albumEncontrado) {
             const fallback = await supabaseClient
               .from('galerias')
               .select('*')
-              .ilike('password', pass);
-            if (fallback.data && fallback.data.length > 0) data = fallback.data;
-          }
-
-          if (data && data.length > 0) {
-            albumEncontrado = data[0];
+              .ilike('password', `%${pass}%`);
+            if (Array.isArray(fallback.data)) {
+              albumEncontrado = fallback.data.find(r => coincideClaveLista(r.password, pass)) || null;
+            }
           }
         } catch (_) {}
       }
 
       if (albumEncontrado) {
         const folderId = extraerIdDrive(albumEncontrado.drive_url) || albumEncontrado.id;
-        const titulo = albumEncontrado.titulo || 'Álbum Privado';
-        window.location.href = `privadas.html?id=${encodeURIComponent(folderId)}&titulo=${encodeURIComponent(titulo)}&key=${encodeURIComponent(pass)}`;
+        const titulo = albumEncontrado.titulo || 'Álbum';
+        const destino = albumEncontrado.es_privada === false ? 'discretas.html' : 'privadas.html';
+        window.location.href = `${destino}?id=${encodeURIComponent(folderId)}&titulo=${encodeURIComponent(titulo)}&key=${encodeURIComponent(pass)}`;
       } else {
         if (btnTxt) btnTxt.innerText = 'Desbloquear Álbum';
         if (err) err.style.display = 'block';

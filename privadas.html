@@ -939,22 +939,31 @@
 
       let folderId = '';
 
-      // 1. Buscar en Supabase por la clave o ID
+      function coincideClaveLista(passwordField, inputKey) {
+        if (!passwordField || !inputKey) return false;
+        const target = String(inputKey).trim().toLowerCase();
+        if (!target) return false;
+        return String(passwordField).split(',').map(k => k.trim().toLowerCase()).filter(Boolean).includes(target);
+      }
+
+      // 1. Buscar en Supabase por la clave o ID (soporta múltiples claves separadas por coma)
       if (supabaseClient && paramKey) {
         try {
-          let { data, error } = await supabaseClient
+          let { data: rows } = await supabaseClient
             .from('galeria')
             .select('*')
-            .or(`password.eq.${paramKey.trim()},password.ilike.${paramKey.trim()}`)
-            .maybeSingle();
+            .ilike('password', `%${paramKey.trim()}%`);
 
-          if (!data || error) {
+          let data = Array.isArray(rows) ? rows.find(r => coincideClaveLista(r.password, paramKey)) : null;
+
+          if (!data) {
             const resFallback = await supabaseClient
               .from('galerias')
               .select('*')
-              .or(`password.eq.${paramKey.trim()},password.ilike.${paramKey.trim()}`)
-              .maybeSingle();
-            if (resFallback.data) data = resFallback.data;
+              .ilike('password', `%${paramKey.trim()}%`);
+            if (Array.isArray(resFallback.data)) {
+              data = resFallback.data.find(r => coincideClaveLista(r.password, paramKey)) || null;
+            }
           }
 
           if (data) {

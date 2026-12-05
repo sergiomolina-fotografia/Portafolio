@@ -853,10 +853,17 @@
         return;
       }
 
+      function coincideClaveLista(passwordField, inputKey) {
+        if (!passwordField || !inputKey) return false;
+        const target = String(inputKey).trim().toLowerCase();
+        if (!target) return false;
+        return String(passwordField).split(',').map(k => k.trim().toLowerCase()).filter(Boolean).includes(target);
+      }
+
       // Paso B: Consulta en localStorage
       try {
         const locales = JSON.parse(localStorage.getItem('galerias_locales') || '[]');
-        const match = locales.find(g => (g.password && g.password.trim().toLowerCase() === lowerPass) || (g.clave && g.clave.trim().toLowerCase() === lowerPass));
+        const match = locales.find(g => coincideClaveLista(g.password, pass) || coincideClaveLista(g.clave, pass));
         if (match) {
           const driveRaw = match.drive_url || match.url_drive || match.folder_id || '';
           const folderId = extraerId(driveRaw) || driveRaw || 'privada';
@@ -873,12 +880,13 @@
           const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
           
           const fetchPromise = (async () => {
-            let { data, error } = await client.from('galeria').select('*').ilike('password', pass);
-            if (!data || data.length === 0) {
-              const res2 = await client.from('galerias').select('*').ilike('password', pass);
-              if (res2.data && res2.data.length > 0) data = res2.data;
+            let { data } = await client.from('galeria').select('*').ilike('password', `%${pass}%`);
+            let exact = Array.isArray(data) ? data.find(r => coincideClaveLista(r.password, pass)) : null;
+            if (!exact) {
+              const res2 = await client.from('galerias').select('*').ilike('password', `%${pass}%`);
+              if (Array.isArray(res2.data)) exact = res2.data.find(r => coincideClaveLista(r.password, pass));
             }
-            return data;
+            return exact ? [exact] : [];
           })();
 
           const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject('timeout'), 2000));

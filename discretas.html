@@ -538,18 +538,25 @@
         return;
       }
 
+      function coincideClaveLista(passwordField, inputKey) {
+        if (!passwordField || !inputKey) return false;
+        const target = String(inputKey).trim().toLowerCase();
+        if (!target) return false;
+        return String(passwordField).split(',').map(k => k.trim().toLowerCase()).filter(Boolean).includes(target);
+      }
+
       let folderId = '';
 
-      // Validar clave en Supabase (galeria / galerias)
+      // Validar clave en Supabase (galeria / galerias) - soporta múltiples claves separadas por coma
       if (supabaseClient) {
         try {
-          let { data } = await supabaseClient.from('galeria').select('*').ilike('password', paramKey.trim()).limit(1);
-          if (!data || data.length === 0) {
-            const res2 = await supabaseClient.from('galerias').select('*').ilike('password', paramKey.trim()).limit(1);
-            if (res2.data && res2.data.length > 0) data = res2.data;
+          let { data } = await supabaseClient.from('galeria').select('*').ilike('password', `%${paramKey.trim()}%`);
+          let match = Array.isArray(data) ? data.find(r => coincideClaveLista(r.password, paramKey)) : null;
+          if (!match) {
+            const res2 = await supabaseClient.from('galerias').select('*').ilike('password', `%${paramKey.trim()}%`);
+            if (Array.isArray(res2.data)) match = res2.data.find(r => coincideClaveLista(r.password, paramKey)) || null;
           }
-          if (data && data.length > 0) {
-            const match = data[0];
+          if (match) {
             if (match.es_privada === true) {
               window.location.href = `privadas.html?key=${encodeURIComponent(paramKey)}&id=${encodeURIComponent(match.id || '')}&titulo=${encodeURIComponent(match.titulo || '')}`;
               return;
@@ -568,7 +575,7 @@
       if (!folderId) {
         try {
           const locales = JSON.parse(localStorage.getItem('galerias_locales') || '[]');
-          const m = locales.find(g => (g.password || '').trim().toLowerCase() === paramKey.trim().toLowerCase());
+          const m = locales.find(g => coincideClaveLista(g.password, paramKey));
           if (m) {
             currentAlbumTitle = m.titulo || currentAlbumTitle;
             document.getElementById('galleryTitle').textContent = currentAlbumTitle;
