@@ -1,177 +1,117 @@
 # Plataforma Web · Sergio Ricardo Molina · Fotografía Profesional
 **Mendoza, Argentina**  
-*Portafolio Artístico, Coberturas Escolares y Panel de Gestión Privada*
+*Portafolio Artístico, Coberturas Escolares, Galerías Discretas/Privadas y Panel de Gestión*
 
 ---
 
 ## 🌟 Visión del Proyecto y Filosofía de Diseño
 
-Este ecosistema web fue desarrollado a medida para el fotógrafo profesional **Sergio Ricardo Molina**, fusionando un portafolio de autor sobrio y de alta gama con un sistema comercial y administrativo autónomo para coberturas escolares y sesiones particulares.
+Este ecosistema web fue desarrollado a medida para el fotógrafo profesional **Sergio Ricardo Molina**, fusionando un portafolio de autor sobrio y de alta gama con un sistema comercial y administrativo autónomo para coberturas escolares, sesiones particulares y eventos.
 
-### Principios y Detalles Esenciales (Inviolables)
-* **Estética "Atelier Darkroom":** Fondo negro profundo (`#111111` / `#131313`), acentos en azul fotográfico analógico (`#005580` / `#38bdf8`), tipografía editorial limpia (*Manrope* y *Raleway*), espaciados equilibrados y jerarquía clara.
-* **Cero Imágenes Ficticias / Sin Placebos:** Cada galería consume exclusivamente fotografías reales del autor alojadas en **Google Drive**. No se admiten imágenes falsas ni maquetas estáticas que generen confusión visual.
-* **Bloque Oficial de Canales Directos (3 Columnas):** Presente de manera idéntica y simétrica tanto en móviles como en computadoras:
+### Principios y Detalles Esenciales
+* **Estética "Atelier Darkroom":** Fondo negro profundo (`#111111` / `#131313`), acentos en azul fotográfico analógico (`#005580` / `#38bdf8`), tipografía editorial limpia (*Manrope* y *Raleway*) y jerarquía clara.
+* **Cero Imágenes Ficticias / Sin Placebos:** Cada galería consume exclusivamente fotografías reales del autor alojadas en **Google Drive**.
+* **Bloque Oficial de Canales Directos (3 Columnas):**
   * 💬 **WhatsApp:** `+54 9 261 317-5222` (Borde verde `#4ade80`)
   * 📦 **Catálogo:** Enlace directo de productos (Borde amarillo `#facc15`)
   * 📷 **Instagram:** `@sergioricardo.molina` (Borde naranja `#fb923c`)
   * Pie de autor: `© Sergio Ricardo Molina · Fotografía Profesional · Mendoza, Argentina`
-* **Protección Activa de Derechos de Autor:**
-  * Bloqueo estricto de menú contextual (`contextmenu` / clic derecho).
-  * Bloqueo de arrastre de imágenes (`dragstart`).
-  * Muestras públicas con marcas de agua diagonales y tramas de protección anti-captura.
-  * Visores de portafolio con firma de autor sutil en la esquina inferior izquierda: `Sergio Molina • [Carpeta] • #[Archivo]`.
-* **Autonomía Operativa 100% Sin Código:** El fotógrafo administra sus lotes, crea álbumes públicos y privados con clave, actualiza tarifas y audita visitas desde su propio panel sin tener que editar código HTML ni ejecutar comandos de terminal.
+* **Protección Activa de Derechos de Autor (`galeria.html` y `discretas.html`):**
+  * Bloqueo de clic derecho (`contextmenu`), arrastre de imágenes (`dragstart`) y pulsación larga en móviles (`-webkit-touch-callout: none`).
+  * **Escudo Anti-Captura:** cortina negra (`#blackoutShieldOverlay`) ante `PrintScreen`, atajos de teclado (`Ctrl/Cmd + P/S/U`, `Ctrl/Cmd + Shift + I/S/C`, `F12`), impresión (`@media print`) y cambio de pestaña/app (`visibilitychange`).
+  * Resolución de vista previa limitada (`=w480` en grilla y `=w800` en visor) y marcas de agua en galerías públicas (`galeria.html`).
+* **Autonomía Operativa 100% Sin Código:** El fotógrafo administra, edita y elimina álbumes (Públicos, Privados o Discretos con múltiples claves), actualiza tarifas, audita métricas reales y controla pedidos de WhatsApp desde su propio panel.
 
 ---
 
-## 🏗️ Arquitectura de Repositorios (Ecosistema Modular)
+## 🏗️ Arquitectura de Repositorios
 
-El proyecto se encuentra dividido en dos repositorios independientes en GitHub para garantizar máxima seguridad, escalabilidad y orden:
+El proyecto se divide en dos repositorios en GitHub bajo **`sergiomolina-fotografia`**:
 
 ```text
-                                       ┌──────────────────────────────────────────────┐
-                                       │   https://sergiomolina-fotografia.netlify.app │
-                                       │       (o GersioTalrevez/Eventos-Escolares)   │
-                                       └──────────────────────┬───────────────────────┘
-                                                              │
-                     ┌────────────────────────────────────────┴────────────────────────────────────────┐
-                     ▼                                                                                 ▼
-        [ Portafolio Artístico Modular ]                                                 [ Portal Comercial y Privado ]
-        ├── index.html (Home Portafolio)                                                 ├── eventos.html (Directorio Escolar Público)
-        ├── sobre-mi.html                                                                ├── galeria.html (Muestras con Marca de Agua + Pedidos)
-        ├── ensayos.html (Subcarpetas Drive)                                             ├── pedido.html (Remito y Resumen para WhatsApp)
-        ├── postales.html (Subcarpetas Drive)                                            └── privadas.html (Descarga ZIP sin Marca de Agua)
-        ├── miscelaneas.html (Subcarpetas Drive)
-        └── sesiones.html (Subcarpetas Drive)
-                     │
-                     │  (********)
-                     ▼
-        ┌─────────────────────────────────────────────────────────────┐
-        │        REPOSITORIO PRIVADO: GersioTalrevez/panel            │
-        │           https://gersiotalrevez.github.io/panel/           │
-        └──────────────────────────────┬──────────────────────────────┘
-                                       │
-                     ┌─────────────────┴─────────────────┐
-                     ▼                                   ▼
-        [ index.html (Login Blindado) ]        [ panel.html (Gestor de Galerías) ]
-        • Filtro estricto:                     • Listado 100% real de Supabase
-          molinaoksergio@gmail.com             • Borrado operativo de carpetas
-        • Google OAuth + Clave de respaldo     • Métricas de álbumes
-                     │                                   │
-                     ├───────────────────────────────────┼───────────────────────────────────┐
-                     ▼                                   ▼                                   ▼
-        [ cargas.html ]                         [ precios.html ]                    [ metricas.html ]
-        • Vinculación carpetas Drive            • Tarifas: Impresa ($7.500)         • Estadísticas en tiempo real
-        • Detección automática portada            y Digital ($2.500)                • Exclusión de visitas propias
-        • Flag Pública / Privada con clave      • Sincronización con tabla          • Paginación de 20 registros
-                                                  configuracion                     • Fecha y hora completas
+                       ┌──────────────────────────────────────────────────────┐
+                       │   PORTAFOLIO WEB (sergiomolina-fotografia/Portafolio)│
+                       │     https://sergiomolina-fotografia.netlify.app      │
+                       └──────────────────────────┬───────────────────────────┘
+                                                  │
+        ┌─────────────────────────────────────────┼─────────────────────────────────────────┐
+        ▼                                         ▼                                         ▼
+[ Portafolio Artístico ]               [ Eventos Públicos y Discretos ]          [ Galerías Privadas ]
+├── index.html (Home + Acceso Clave)   ├── eventos.html (Públicas + Discretas)   └── privadas.html
+├── sobre-mi.html                      ├── galeria.html (Marca agua + Venta)         • Sin marca de agua
+├── ensayos.html (Drive)               ├── discretas.html (Clave + Descarga/Imp.)  • Descarga HD / ZIP
+├── postales.html (Drive)              └── pedido.html (Remito WhatsApp)           • Encargo Impresas
+├── miscelaneas.html (Drive)           └── netlify/edge-functions/og-galeria.js
+└── sesiones.html (Drive)                  (Portada dinámica og:image por álbum)
+                                                  │
+                                                  ▼
+                       ┌──────────────────────────────────────────────────────┐
+                       │    PANEL ADMIN (sergiomolina-fotografia/panel)       │
+                       │        https://panel-eight-lilac.vercel.app          │
+                       │        + App Android Capacitor (rama android-capacitor)
+                       └──────────────────────────┬───────────────────────────┘
+                                                  │
+        ┌───────────────────┬─────────────────────┼─────────────────────┬───────────────────┐
+        ▼                   ▼                     ▼                     ▼                   ▼
+[ panel.html ]      [ cargas.html ]       [ precios.html ]      [ metricas.html ]   [ pedidos.html ]
+• Públicas          • Crear y editar      • Tarifas en vivo     • Paginación total  • Control pedidos
+• Privadas          • 3 categorías        • Tabla configuracion • Ranking álbumes     por WhatsApp
+• Discretas         • Múltiples claves      (id = 1)            • Ranking corazones • Importador texto
 ```
 
 ---
 
 ## 📂 Mapa Detallado de Páginas y Módulos
 
-### 1. Repositorio Principal (`Eventos-Escolares` / Portafolio)
+### 1. Repositorio Principal (`sergiomolina-fotografia/Portafolio`)
 
 | Archivo | Rol y Funcionamiento |
 | :--- | :--- |
-| **`index.html`** | **Portada y Menú Principal del Portafolio.** Cuadrícula sobria con 6 módulos: *Sobre mí*, *Ensayos*, *Postales*, *Misceláneas*, *Sesiones* y *Eventos*. Incluye el botón destacado de **Acceso Privado Clientes 🔒** con modal limpio (sin pistas de contraseñas), el bloque de redes sociales y el atajo discreto hacia la consola administrativa. |
-| **`sobre-mi.html`** | Página biográfica con fotografía de autor, filosofía de trabajo y enlace directo a consulta por sesiones privadas. |
-| **`ensayos.html`** | Galería documental de autor conectada a Google Drive (`1K4h3SPq2WdCEMMzrTSToD-quebXDD4rS`). Explora y titula automáticamente sus subcarpetas (*35mm Análogo*, *Blanco y Negro*, *Macro*, etc.), con visor táctil *swipe* y firma en esquina inferior izquierda. |
-| **`postales.html`** | Galería de paisajes mendocinos y alta montaña conectada a Google Drive (`1W-eFu0G6mqggGw6TN7bSU9Dvz0k2h70M`). Agrupa subcarpetas (*Mendoza y Cordillera*, *Viñedos y Caminos del Vino*), visor táctil y firma de autor. |
-| **`miscelaneas.html`** | Galería de texturas, fauna y raíces conectada a Google Drive (`1cRFXW5h8P_z6gd0Zz91tct77Or5CBBZM`). Cuadrícula de 4 columnas en desktop y 2 columnas en celulares. |
-| **`sesiones.html`** | Galería de retratos de estudio, recitales y sesiones de 15 años conectada a Google Drive (`1IReNcUgPTRAa9nj3-u38QstyZWV9n6RY`). |
-| **`eventos.html`** | **Directorio Escolar Oficial.** Consulta en tiempo real la tabla `galeria` de Supabase filtrando exclusivamente los álbumes públicos (`es_privada = false`). Tarjetas completas clickeables con portada real y acceso a la galería. Bloque de acceso privado con clave para padres con PIN escolar. |
-| **`galeria.html`** | **Galería de Muestras Escolares para Familias.** Carga las fotos de Google Drive con marca de agua diagonal y trama anti-descarga. Tarjetas con selección dual interactiva: **Impresa 15x21 cm** (Botón amarillo permanente `#facc15`) y **Digital HD** (Botón cian `#005580`). Barra flotante fija con subtotal dinámico y botón para encargar por WhatsApp. |
-| **`pedido.html`** | **Comprobante y Remito de Pedido.** Desglose sintético sin imágenes que lista los nombres exactos de los archivos de Drive elegidos, formato solicitado, subtotales y botón verde que abre WhatsApp con el pedido redactado renglón por renglón. |
-| **`privadas.html`** | **Álbum Privado de Clientes.** Destinado a familias y clientes que ingresan con su clave. Visualización limpia en alta fidelidad **sin marca de agua**, con botones de descarga individual en máxima resolución y selector para **Descarga masiva en archivo ZIP**. Botón superior de retorno exclusivo hacia `index.html`. |
+| **`index.html`** | **Portada y Menú Principal.** Cuadrícula con 6 módulos (*Sobre mí*, *Ensayos*, *Postales*, *Misceláneas*, *Sesiones* y *Eventos*), modal de **Acceso Clientes 🔒** (soporta múltiples claves separadas por coma y redirige a `privadas.html` o `discretas.html` según categoría) y acceso a la **Consola Propietario** en Vercel. |
+| **`sobre-mi.html`** | Página biográfica con enlace directo a WhatsApp y registro de visitas/clics en Supabase (`visitas`). |
+| **`ensayos.html`** | Galería documental conectada a Google Drive con subcarpetas, visor *swipe*, likes (`likes_fotos`) y registro de visitas. |
+| **`postales.html`** | Galería de paisajes mendocinos y alta montaña conectada a Google Drive con visor *swipe*, likes y registro de visitas. |
+| **`miscelaneas.html`** | Galería de texturas, fauna y raíces conectada a Google Drive con registro de visitas. |
+| **`sesiones.html`** | Galería de retratos de estudio, recitales y sesiones de 15 años conectada a Google Drive con likes y registro de visitas. |
+| **`eventos.html`** | **Directorio Escolar Oficial.** Lista en tiempo real las galerías **Públicas** (`es_privada = false` sin clave) y **Discretas** (`es_privada = false` con clave, badge *Con Clave*), manteniendo ocultas las **Privadas** (`es_privada = true`). |
+| **`galeria.html`** | **Galería Pública de Muestras Escolares.** Fotos con marca de agua diagonal, escudo anti-captura, bloqueo táctil en móviles, vista previa limitada, selección dual (**Impresa 15×21** y **Digital HD**) sincronizada con `configuracion` y envío por WhatsApp. |
+| **`discretas.html`** | **Galería Discreta con Clave.** Indexada en `eventos.html` pero accesible solo mediante PIN/clave (soporta múltiples claves separadas por coma). Sin marcas de agua, con escudo anti-captura, selector de **Descarga HD / ZIP** (`JSZip`) y selector de **Copia Impresa 15×21** sincronizado con el Panel para encargar por WhatsApp. |
+| **`privadas.html`** | **Álbum Privado de Clientes.** Oculto del directorio, acceso exclusivo con clave (soporta múltiples claves separadas por coma). Sin marcas de agua, descarga individual HD, descarga masiva en ZIP y opción de **Encargar Impresas** por WhatsApp con tarifas del Panel. |
+| **`pedido.html`** | **Comprobante y Remito de Pedido.** Lee las tarifas vigentes desde Supabase (`configuracion`), detalla las tomas elegidas y envía el pedido estructurado por WhatsApp registrando la métrica. |
+| **`netlify.toml` + `netlify/edge-functions/og-galeria.js`** | **Portadas Dinámicas Open Graph.** Edge Function de Netlify que intercepta `/galeria.html?id=...`, consulta la portada del álbum en Supabase e inyecta `<meta property="og:image">` y `<meta property="og:title">` para que WhatsApp, Facebook y Telegram muestren la portada real del álbum compartido. |
 
 ---
 
-### 2. Repositorio Administrativo (`panel`)
+### 2. Repositorio Administrativo (`sergiomolina-fotografia/panel`)
 
 | Archivo | Rol y Funcionamiento |
 | :--- | :--- |
-| **`index.html`** | **Login Guardián de Acceso.** Interfaz minimalista con badge de seguridad. Autenticación con Google OAuth validada estrictamente contra el correo `molinaoksergio@gmail.com` (rechazo inmediato y sin parpadeos a cualquier cuenta no autorizada) y campo de contraseña maestra de respaldo con visibilidad alternable. Redirección automática a `panel.html`. Botón superior de retorno hacia el Portafolio. |
-| **`panel.html`** | **Consola de Control del Fotógrafo.** Muestra exclusivamente las galerías reales sincronizadas con Supabase en 3 columnas en desktop y 2 columnas compactas en celulares. Tarjetas con portadas reales, enlace de Drive, botón de borrado operativo y contadores de *Total*, *Públicas* y *Privadas*. |
-| **`cargas.html`** | **Gestor de Enlaces y Nuevos Álbumes.** Permite pegar el enlace de cualquier carpeta de Google Drive. Detecta automáticamente el título de la carpeta y la primera foto como portada si no se ingresan a mano. Switch para designar si es *Pública* o *Privada con clave*. Guarda inmediatamente en Supabase con respaldo local. |
-| **`precios.html`** | **Control Centralizado de Tarifas.** Configuración en vivo del precio de Copia Impresa 15x21 cm (por defecto `$7.500`) y Archivo Digital HD (por defecto `$2.500`). Sincronización universal mediante la fila `id = 1` de la tabla `configuracion` en Supabase. |
-| **`metricas.html`** | **Auditoría y Analítica de Visitas en Vivo.** Registra visitas por página, aperturas de fotos en alta definición y clics hacia WhatsApp. Excluye automáticamente las visitas del propio fotógrafo. Paginación de a 20 registros por hoja (hasta 500 registros auditados) con fecha y hora completas. |
+| **`index.html`** | **Login Guardián.** Autenticación por Google OAuth (`molinaoksergio@gmail.com`) y clave de servidor vía `/api/verify-key` (`BACKUP_KEY` en Vercel). |
+| **`panel.html`** | **Gestor de Galerías.** Filtros por *Todas*, *Públicas*, *Privadas* y *Discretas*, botón **Editar**, **Link** (copia enlace directo) y **Eliminar**. |
+| **`cargas.html`** | **Alta y Edición de Álbumes.** Permite crear y editar álbumes existentes, elegir categoría (*Pública*, *Privada*, *Discreta*) y cargar listas de múltiples claves separadas por coma (50+ claves). |
+| **`precios.html`** | **Tarifas Oficiales.** Actualiza `tarifa_impresa` y `tarifa_digital` en Supabase (`configuracion`, `id = 1`) mediante `update`/`PATCH`. |
+| **`metricas.html`** | **Analítica en Vivo.** Paginación completa de `visitas`, desglose por página, ranking de álbumes/colecciones y ranking de corazones (`likes_fotos`). |
+| **`pedidos.html`** | **Control de Pedidos WhatsApp.** Gestión móvil y desktop con importador automático desde mensajes de WhatsApp, control de señas/pagos y leads desde Supabase. |
 
 ---
 
 ## 🗄️ Esquema de Base de Datos (Supabase / PostgreSQL)
 
-**Proyecto Oficial:** `zbixojacwvanucxlrdcd.supabase.co`
+**Proyecto:** `zbixojacwvanucxlrdcd.supabase.co`
 
-```sql
--- 1. Tabla de Galerías (Públicas y Privadas)
-CREATE TABLE IF NOT EXISTS public.galeria (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    titulo TEXT NOT NULL,
-    drive_url TEXT NOT NULL,
-    portada_url TEXT,
-    es_privada BOOLEAN DEFAULT false,
-    password VARCHAR(100),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
--- Vista de compatibilidad en plural
-CREATE OR REPLACE VIEW public.galerias AS SELECT * FROM public.galeria;
-
--- 2. Tabla de Tarifas Comerciales Centralizadas
-CREATE TABLE IF NOT EXISTS public.configuracion (
-    id BIGINT PRIMARY KEY DEFAULT 1,
-    clave TEXT DEFAULT 'tarifas_oficiales',
-    tarifa_impresa NUMERIC DEFAULT 7500,
-    tarifa_digital NUMERIC DEFAULT 2500,
-    whatsapp TEXT DEFAULT '5492613175222',
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
-);
-
--- 3. Tabla de Analítica y Registro de Visitas
-CREATE TABLE IF NOT EXISTS public.visitas (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    tipo VARCHAR(50) NOT NULL DEFAULT 'visita_pagina',
-    pagina VARCHAR(100) NOT NULL DEFAULT 'index.html',
-    album_id VARCHAR(100),
-    album_titulo VARCHAR(255),
-    detalle VARCHAR(255),
-    dispositivo VARCHAR(50) DEFAULT 'desktop',
-    origen VARCHAR(255) DEFAULT 'directo',
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-```
+* **`galeria` (y vista `galerias`):** `id`, `titulo`, `drive_url`, `portada_url`, `es_privada`, `password` (admite una clave o múltiples claves separadas por coma), `created_at`.
+* **`configuracion` (`id = 1`):** `tarifa_impresa`, `tarifa_digital`, `whatsapp`, `updated_at`.
+* **`visitas`:** `id`, `tipo`, `pagina`, `album_id`, `album_titulo`, `detalle`, `dispositivo`, `origen`, `created_at`. *(Excluye dispositivos propios marcados con `?sergio=1` / `ignorar_visita`).*
+* **`likes_fotos` / `dispositivos_ignorados`:** conteo de favoritos por foto y tokens de dispositivos excluidos.
 
 ---
 
-## 📱 Sincronización y Pedidos por WhatsApp
-
-Cuando una familia selecciona sus fotografías en `galeria.html` y confirma en `pedido.html`, se genera un mensaje codificado listo para enviar al número del fotógrafo con la siguiente estructura formal:
-
-```text
-Hola Sergio Ricardo Molina, quiero encargarte estas fotos:
-Evento: [Nombre Oficial de la Galería]
-Tipo de Pedido: Copia Impresa 15x21 cm ($7.500 c/u) y Archivo Digital HD ($2.500 c/u)
-Cantidad de fotos: 3
-Fotos seleccionadas: DSC_4821.jpg (Impresa), DSC_4822.jpg (Digital), DSC_4823.jpg (Ambas)
-Total estimado: $12.500
-Titular: [Nombre del Padre/Madre]
-Institución / Alumno: [Colegio / Curso]
-¿Me confirmas los datos de pago y plazos de entrega? Muchas gracias.
-```
-
----
-
-## 🛠️ Tecnologías y Librerías Utilizadas
-* **Frontend:** HTML5 semántico, CSS3 moderno, Vanilla JavaScript (ES6+).
-* **Framework CSS:** Tailwind CSS (utilidades y componentes responsive).
-* **Iconografía & Tipografía:** Google Fonts (*Manrope*, *Raleway*) y *Material Symbols Outlined*.
-* **Almacenamiento Multimedia:** Google Drive API v3 (recorrido de carpetas y paginación masiva).
-* **Base de Datos & Auth:** Supabase Client v2 (`@supabase/supabase-js`).
-* **Descargas Comprimidas:** `JSZip` + `FileSaver.js` en galerías privadas.
-* **Alojamiento:** GitHub Pages + Netlify (producción CDN global con SSL gratuito).
+## 🛠️ Tecnologías Utilizadas
+* **Frontend:** HTML5, CSS3, Vanilla JavaScript (ES6+), Tailwind CSS.
+* **Tipografía e Iconos:** Google Fonts (*Manrope*, *Raleway*) y *Material Symbols Outlined*.
+* **Media & Descargas:** Google Drive API v3 y `JSZip`.
+* **Backend / Datos:** Supabase (`@supabase/supabase-js` v2), Netlify Edge Functions (Open Graph dinámico), Vercel (Panel + API).
+* **App Móvil:** Capacitor Android (rama `android-capacitor` en `panel`).
 
 ---
 
