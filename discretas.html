@@ -7,380 +7,806 @@
 <link href="https://lh3.googleusercontent.com/d/1A6PFi2lpp_VNhnmtTYGkYXyjMZ1p8LhA" rel="icon" type="image/png"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Raleway:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&amp;family=Raleway:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Supabase JS Client & JSZip para empaquetar descargas -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        screens: {
-          'xs': '480px',
-          'sm': '640px',
-          'md': '768px',
-          'lg': '1024px',
-          'xl': '1280px'
-        },
-        extend: {
-          colors: {
-            "primary": "#91cdfe",
-            "primary-container": "#005580",
-            "surface": "#131313",
-            "surface-container": "#181818",
-            "surface-container-high": "#222222",
-            "outline": "#8b9199",
-            "on-surface": "#e5e2e1",
-            "on-surface-variant": "#c0c7cf"
-          },
-          fontFamily: {
-            sans: ['Manrope', 'sans-serif'],
-            headline: ['Raleway', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #111111;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111111;
       color: #e5e2e1;
-      font-family: 'Manrope', sans-serif;
+      padding: 16px 14px 140px;
+      max-width: 1100px;
+      margin: 0 auto;
+      min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
-    .custom-scrollbar::-webkit-scrollbar {
-      height: 6px;
-      width: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: #141414;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #2b2b2b;
-      border-radius: 4px;
+    header {
+      padding: 14px 0 18px;
+      border-bottom: 1px solid #222222;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
-    /* Blindaje anti-descarga y anti-copia */
-    .unselectable,
-    #galleryGrid img,
-    #photoModal img {
+    .marca-personal {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+    .avatar-mini {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #005580;
+      object-fit: cover;
+    }
+    .marca-nombre {
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+    }
+
+    .btn-volver-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #c0c7cf;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #181818;
+      border: 1px solid #282828;
+      padding: 8px 16px;
+      border-radius: 20px;
+      transition: all 0.2s ease;
+    }
+    .btn-volver-nav:hover {
+      background: #242424;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .hero-privada {
+      padding: 22px 0 16px;
+    }
+    .badge-privada-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 85, 128, 0.25);
+      border: 1px solid #0077b3;
+      color: #38bdf8;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .titulo-album {
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+    .subtitulo-album {
+      color: #8b9199;
+      font-size: 0.88rem;
+      font-weight: 400;
+      line-height: 1.45;
+      max-width: 650px;
+    }
+
+    /* Barra de estado con clave autorizada y sin marcas de agua */
+    .banner-info-privada {
+      background: #181818;
+      border: 1px solid #242424;
+      border-left: 3px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 16px 0 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .banner-info-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #c0c7cf;
+    }
+    .banner-info-left strong {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .banner-info-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #4ade80;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* CUADRÍCULA DE FOTOS: 2 COLUMNAS EN MÓVIL, 3 EN TABLET, 4 EN DESKTOP */
+    .grid-fotos-privadas {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (min-width: 640px) {
+      .grid-fotos-privadas {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+    }
+    @media (min-width: 900px) {
+      .grid-fotos-privadas {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .tarjeta-foto-privada {
+      background: #181818;
+      border: 1.5px solid #242424;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    }
+    .tarjeta-foto-privada:hover {
+      border-color: #0077b3;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 85, 128, 0.25);
+    }
+    .tarjeta-foto-privada.seleccionada {
+      border-color: #38bdf8;
+      background: #14202b;
+      box-shadow: 0 0 0 1px #38bdf8, 0 8px 24px rgba(0, 85, 128, 0.35);
+    }
+
+    .contenedor-img-privada {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0d0d0d;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .contenedor-img-privada img,
+    .modal-visor img {
       -webkit-touch-callout: none !important;
-      -webkit-user-drag: none;
       -webkit-user-select: none;
       user-select: none;
+      -webkit-user-drag: none;
+    }
+    .tarjeta-foto-privada:hover .contenedor-img-privada img {
+      transform: scale(1.03);
+    }
+
+    /* Etiqueta HD flotante limpia */
+    .badge-hd-overlay {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #38bdf8;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
       pointer-events: none;
     }
 
-    /* Marca de agua agresiva con trama diagonal */
-    .watermark-pattern {
-      background-image: repeating-linear-gradient(
-        -35deg,
-        rgba(0, 0, 0, 0) 0,
-        rgba(0, 0, 0, 0) 40px,
-        rgba(255, 255, 255, 0.12) 41px,
-        rgba(0, 0, 0, 0) 43px
-      );
+    /* BARRA INFERIOR DE BOTONES (REEMPLAZO TOTAL DEL NOMBRE) */
+    .pie-acciones-foto {
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #151515;
+      border-top: 1px solid #222222;
     }
 
-    /* Escudo Blackout Anti-Captura */
-    .blackout-active {
-      filter: brightness(0) blur(30px) !important;
-      opacity: 0 !important;
-      transition: none !important;
+    .btn-card-descarga {
+      background: #202020;
+      border: 1px solid #333333;
+      color: #e5e2e1;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-card-descarga:hover {
+      background: #004466;
+      border-color: #0077b3;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(0, 85, 128, 0.4);
+    }
+    .btn-card-descarga:active {
+      transform: scale(0.96);
     }
 
-    @media print {
-      body { display: none !important; }
+    .btn-card-select {
+      background: #202020;
+      border: 1px solid #333333;
+      color: #c0c7cf;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-card-select:hover {
+      background: #2a2a2a;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .btn-card-select:active {
+      transform: scale(0.96);
+    }
+
+    /* Estado seleccionado del botón */
+    .tarjeta-foto-privada.seleccionada .btn-card-select {
+      background: #005580;
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-card-impresa {
+      grid-column: span 2;
+      background: #1a1a1a;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #facc15;
+      border-radius: 8px;
+      padding: 8px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-card-impresa:hover {
+      background: rgba(250, 204, 21, 0.12);
+      border-color: #facc15;
+    }
+    .btn-card-impresa:active { transform: scale(0.97); }
+
+    .tarjeta-foto-privada.impresa-elegida {
+      border-color: #facc15;
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35);
+    }
+    .tarjeta-foto-privada.impresa-elegida .btn-card-impresa {
+      background: #facc15;
+      border-color: #facc15;
+      color: #111111;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+    }
+
+    .banner-tarifas-privada {
+      background: #181818;
+      border: 1px solid #262626;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: #c0c7cf;
+    }
+    .barra-impresas-flotante {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 860px;
+      background: rgba(20, 20, 20, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid #facc15;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 955;
+      flex-wrap: wrap;
+    }
+    .btn-encargar-wsp {
+      background: #25d366;
+      color: #111111;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-encargar-wsp:hover { filter: brightness(1.06); }
+    .btn-encargar-wsp:active { transform: scale(0.97); }
+    .btn-visor-impresa {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 17, 17, 0.9);
+      border: 1px solid #facc15;
+      color: #facc15;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 1010;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+    }
+    .btn-visor-impresa.activo {
+      background: #facc15;
+      color: #111111;
+    }
+
+    /* ESTADOS DE CARGA Y MENSAJES */
+    .estado-mensaje-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 55px 18px;
+      background: #181818;
+      border: 1px dashed #2c2c2c;
+      border-radius: 14px;
+      color: #8b9199;
+      margin: 16px 0;
+    }
+    .estado-mensaje-box .material-symbols-outlined {
+      font-size: 46px;
+      color: #0088cc;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .estado-mensaje-box h3 {
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.25rem;
+      color: #ffffff;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .estado-mensaje-box p {
+      font-size: 0.88rem;
+      max-width: 480px;
+      margin: 0 auto 16px;
+      line-height: 1.45;
+    }
+
+    .btn-reintentar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #005580;
+      color: #ffffff;
+      border: 1px solid #0077b3;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+    .btn-reintentar:hover { background: #0077b3; }
+
+    /* BARRA FLOTANTE FIJA PARA DESCARGA EN ZIP DE FOTOS SELECCIONADAS */
+    .barra-zip-flotante {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 860px;
+      background: rgba(22, 22, 22, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #005580;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+      z-index: 100;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .resumen-seleccion-zip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .badge-contador-zip {
+      background: #005580;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      border: 1px solid #0088cc;
+    }
+    .btn-vaciar-seleccion {
+      background: none;
+      border: none;
+      color: #8b9199;
+      text-decoration: underline;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .btn-vaciar-seleccion:hover { color: #f87171; }
+
+    .btn-descargar-zip-accion {
+      background: #005580;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 85, 128, 0.4);
+    }
+    .btn-descargar-zip-accion:hover {
+      background: #006699;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+    }
+    .btn-descargar-zip-accion:active {
+      transform: scale(0.97);
+    }
+
+    /* VISOR MODAL AMPLIO (ALTA DEFINICIÓN SIN MARCA DE AGUA) */
+    .modal-visor {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-visor img {
+      max-width: 94%;
+      max-height: 85vh;
+      object-fit: contain;
+      user-select: none;
+      border-radius: 4px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+    }
+    .btn-cerrar-visor {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      font-size: 28px;
+      color: #ffffff;
+      cursor: pointer;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+      transition: background 0.2s;
+    }
+    .btn-cerrar-visor:hover { background: rgba(255,255,255,0.2); }
+
+    .btn-nav-visor {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 30px;
+      color: #ffffff;
+      cursor: pointer;
+      background: rgba(0,0,0,0.5);
+      padding: 14px 16px;
+      border-radius: 50%;
+      user-select: none;
+      z-index: 10001;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: background 0.2s;
+    }
+    .btn-nav-visor:hover { background: rgba(0, 85, 128, 0.8); }
+    .btn-nav-prev { left: 14px; }
+    .btn-nav-next { right: 14px; }
+
+    /* REDES SOCIALES (IDÉNTICO AL PORTAFOLIO Y EVENTOS) */
+    .redes-sociales {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 45px;
+    }
+    .btn-red {
+      background: #181818;
+      border-radius: 12px;
+      padding: 14px 8px;
+      text-align: center;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: background 0.2s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn-red:active {
+      transform: scale(0.96);
+      background: #242424;
+    }
+    .btn-wsp { border: 2px solid #4ade80; color: #4ade80; }
+    .btn-cat { border: 2px solid #facc15; color: #facc15; }
+    .btn-ig  { border: 2px solid #fb923c; color: #fb923c; }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #222222;
+      color: #666666;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+
+    @media (max-width: 600px) {
+      .btn-nav-visor { display: none; }
+      .resumen-seleccion-zip { width: 100%; justify-content: space-between; }
+      .btn-descargar-zip-accion { width: 100%; justify-content: center; }
     }
   </style>
 </head>
-<body class="bg-[#111111] text-[#e5e2e1] min-h-screen flex flex-col antialiased selection:bg-[#005580] selection:text-white pb-28 md:pb-32">
-<!-- Cortina Negra Inteligente Anti-Screenshot -->
-<div class="hidden fixed inset-0 z-[99999] bg-[#000000] flex flex-col items-center justify-center p-6 text-center select-none" id="blackoutShieldOverlay">
-<div class="w-16 h-16 rounded-full bg-[#161616] border border-red-500/80 flex items-center justify-center text-red-500 mb-4 animate-pulse shadow-2xl">
-<span class="material-symbols-outlined text-[32px]">shield</span>
-</div>
-<h3 class="text-xl sm:text-2xl font-bold font-['Raleway'] text-white mb-2 tracking-wide uppercase">
-    FOTOGRAFÍA PROTEGIDA
-  </h3>
-<p class="text-xs sm:text-sm text-[#888888] max-w-md leading-relaxed font-mono mb-4">
-    SERGIO RICARDO MOLINA · CONTENIDO BLOQUEADO POR DERECHOS DE AUTOR.<br/>
-    Para obtener copias en alta resolución, encargá tu pedido impreso o digital oficial.
-  </p>
-<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#181818] border border-[#333333] text-xs font-mono text-[#38bdf8] mb-6">
-<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-<span>Captura neutralizada por el sistema</span>
-</div>
-<button class="px-5 py-2.5 rounded-xl bg-[#1c1c1c] hover:bg-[#252525] text-[#c0c7cf] hover:text-white text-xs font-semibold border border-[#333333] transition-all active:scale-95 cursor-pointer" onclick="desactivarBlackoutManual()" type="button">
-    Continuar viendo la galería
-  </button>
-</div>
-<!-- Toast Disuasivo de Seguridad -->
-<div class="fixed top-4 left-1/2 -translate-x-1/2 z-[10000] -translate-y-28 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#141414]/95 border border-red-500/80 text-white shadow-2xl backdrop-blur-md max-w-[90vw]" id="toastSecurity">
-<span class="material-symbols-outlined text-red-400 text-[20px] shrink-0">security</span>
-<span class="text-xs font-mono font-medium leading-tight text-left" id="toastSecurityMsg">Escudo Anti-Screenshot: Captura bloqueada a negro.</span>
-</div>
-<!-- Header Superior con Logo y Retorno -->
-<header class="w-full bg-[#131313] border-b border-[#222222] sticky top-0 z-40">
-<div class="flex justify-between items-center w-full px-4 md:px-6 max-w-7xl mx-auto h-16">
-<div class="flex items-center gap-3">
-<a class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#333333] hover:border-[#444444] bg-[#181818] text-xs font-medium text-[#c0c7cf] hover:text-white transition-all" href="eventos.html">
-<span class="material-symbols-outlined text-[18px]">arrow_back</span>
-<span class="hidden sm:inline">Volver a Eventos</span>
-<span class="sm:hidden">Eventos</span>
+<body>
+<!-- ENCABEZADO CON RETORNO DIRECTO AL PORTAFOLIO -->
+<header>
+<a class="marca-personal" href="index.html">
+<img alt="Sergio Ricardo Molina" class="avatar-mini" src="https://lh3.googleusercontent.com/d/1A6PFi2lpp_VNhnmtTYGkYXyjMZ1p8LhA"/>
+<span class="marca-nombre">SERGIO RICARDO MOLINA</span>
 </a>
-<div class="h-5 w-[1px] bg-[#222222]"></div>
-<a class="flex items-center gap-2 hover:opacity-80 transition-opacity" href="index.html">
-<img alt="Sergio Ricardo Molina" class="w-7 h-7 rounded-full object-cover border border-[#333333]" src="https://lh3.googleusercontent.com/d/1A6PFi2lpp_VNhnmtTYGkYXyjMZ1p8LhA"/>
-<span class="text-xs sm:text-sm font-semibold text-white tracking-wide truncate max-w-[150px] sm:max-w-xs md:max-w-md" id="headerTitle">
-          SERGIO RICARDO MOLINA
-        </span>
+<a class="btn-volver-nav" href="eventos.html">
+<span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+<span>Ir a Eventos</span>
 </a>
-</div>
-<div class="flex items-center gap-2 sm:gap-3">
-<!-- Indicador de Dispositivo Excluido si está en modo admin / ignorar -->
-<div class="hidden items-center gap-1.5 px-2 py-0.5 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-mono rounded" id="badge-dispositivo-ignorado">
-<span class="material-symbols-outlined text-[12px]">visibility_off</span>
-<span>ADMIN OMITIDO</span>
-</div>
-<div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#181818] border border-purple-700/60 text-purple-300 text-[11px] font-semibold rounded-full uppercase tracking-wider">
-<span class="material-symbols-outlined text-[14px]">lock</span>
-<span class="hidden xs:inline">Galería Discreta</span>
-<span class="xs:hidden">Discreta</span>
-</div>
-</div>
-</div>
 </header>
-<!-- Contenido Principal -->
-<main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 md:p-8">
-<!-- Encabezado de la Galería -->
-<div class="mb-6">
-<div class="flex flex-wrap items-center gap-2 mb-2">
-<span class="px-2.5 py-0.5 bg-[#005580]/40 border border-[#005580] text-[#38bdf8] text-[11px] font-semibold rounded uppercase tracking-wider">
-          Catálogo Escolar Oficial
-        </span>
-<span class="text-xs text-[#8b9199]" id="albumSubtitle">Fotografía Profesional de Laboratorio</span>
+<main>
+<!-- HERO DE LA SESIÓN PRIVADA -->
+<section class="hero-privada">
+<div class="badge-privada-top">
+<span class="material-symbols-outlined" style="font-size: 14px;">lock</span>
+<span>Galería Discreta · Acceso con Clave</span>
 </div>
-<h1 class="text-xl sm:text-2xl md:text-3xl font-headline font-bold text-white tracking-tight" id="galleryTitle">
-        Cargando álbum...
-      </h1>
-<p class="text-xs sm:text-sm text-[#c0c7cf] mt-1.5 max-w-3xl leading-relaxed">
-        Seleccioná tus fotografías en formato impreso químico 15x21 cm. Al finalizar, confirmá tu pedido directo por WhatsApp con comprobante instantáneo.
+<h1 class="titulo-album" id="titulo-galeria">Cargando galería discreta...</h1>
+<p class="subtitulo-album" id="subtitulo-galeria">
+        Álbum con acceso por clave. Podés descargar tus fotos en alta definición o encargar copias impresas 15x21 cm por WhatsApp.
       </p>
-<!-- Banner de Tarifas Sincronizado en Vivo -->
-<div class="mt-4 p-3 sm:p-4 rounded-xl bg-[#181818] border border-[#222222] flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-<div class="flex items-center gap-3">
-<div class="w-9 h-9 rounded-lg bg-[#111111] border border-[#292929] flex items-center justify-center text-[#38bdf8]">
-<span class="material-symbols-outlined text-[20px]">payments</span>
+</section>
+<!-- BANNER DE ACCESO PROTEGIDO -->
+<div class="banner-info-privada">
+<div class="banner-info-left">
+<span class="material-symbols-outlined" style="font-size: 18px; color:#facc15;">verified</span>
+<span>Acceso protegido por clave autorizada: <strong id="lbl-clave-autorizada">Verificando...</strong></span>
 </div>
-<div>
-<div class="text-[#8b9199] text-[11px] uppercase tracking-wider font-semibold">Tarifa Vigente</div>
-<div class="font-bold text-white flex items-center gap-2 mt-0.5">
-<span>Copia Impresa 15x21: <strong class="text-[#facc15]" id="lbl-tarifa-impresa">$7.500</strong></span>
-</div>
-</div>
-</div>
-<div class="text-[11px] text-[#8b9199] hidden md:flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-emerald-400">check_circle</span>
-<span>Valores sincronizados con base de datos</span>
+<div class="banner-info-badge">
+<span class="material-symbols-outlined" style="font-size: 16px;">hd</span>
+<span>Fotografías sin marcas de agua</span>
 </div>
 </div>
+<!-- BANNER DE TARIFAS OFICIALES SINCRONIZADO CON PANEL -->
+<div class="banner-tarifas-privada">
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<span class="material-symbols-outlined" style="font-size: 18px; color:#facc15;">print</span>
+<span>Tarifa Vigente · Copia Impresa 15x21: <strong id="lbl-tarifa-impresa" style="color:#facc15;">$7.500</strong></span>
 </div>
-<!-- Estado de Carga -->
-<div class="text-center py-16 px-4 bg-[#141414] border border-[#222222] rounded-2xl" id="loadingBox">
-<div class="w-10 h-10 border-2 border-[#38bdf8] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-<h3 class="text-sm sm:text-base font-semibold text-white">Sincronizando fotografías oficiales...</h3>
-<p class="text-xs text-[#8b9199] mt-1">Consultando repositorio de alta resolución en Google Drive y Supabase</p>
+<span style="font-size:0.75rem; color:#8b9199;">Marcá las fotos que quieras encargar en papel y pedilas por WhatsApp</span>
 </div>
-<!-- Estado de Error o Vacío -->
-<div class="hidden text-center py-16 px-4 bg-[#141414] border border-[#222222] rounded-2xl" id="emptyBox">
-<span class="material-symbols-outlined text-4xl text-[#8b9199] mb-2">hide_image</span>
-<h3 class="text-base font-semibold text-white">No se encontraron fotografías disponibles</h3>
-<p class="text-xs text-[#8b9199] mt-1 max-w-md mx-auto">La carpeta especificada no contiene imágenes públicas o los permisos de Google Drive aún no se han propagado.</p>
-<div class="mt-4 flex items-center justify-center gap-3">
-<button class="px-4 py-2 bg-[#181818] border border-[#333333] hover:border-[#555555] text-xs font-semibold rounded-lg text-white" onclick="location.reload()">
-          Reintentar
-        </button>
-<a class="px-4 py-2 bg-[#005580] text-xs font-semibold rounded-lg text-white" href="eventos.html">
-          Ver Otros Eventos
-        </a>
+<!-- CUADRÍCULA DE FOTOS PRIVADAS (CON BOTONES "DESCARGAR" Y "SELECCIONAR") -->
+<div class="grid-fotos-privadas" id="contenedor-fotos-privadas">
+<div class="estado-mensaje-box">
+<span class="material-symbols-outlined" style="animation: spin 1s linear infinite;">sync</span>
+<h3>Conectando con tu álbum privado</h3>
+<p>Validando clave de acceso y cargando fotografías en alta resolución desde Google Drive...</p>
 </div>
 </div>
-<!-- Cuadrícula de Fotografías (2 Columnas en Móvil, 4 en Desktop) -->
-<div class="hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4" id="galleryGrid">
-<!-- Inyectado dinámicamente -->
+<!-- REDES SOCIALES Y CONTACTO (IDÉNTICO AL PORTAFOLIO Y EVENTOS) -->
+<div class="redes-sociales">
+<a class="btn-red btn-wsp" href="https://wa.me/542613175222" target="_blank">
+<span class="material-symbols-outlined" style="font-size: 22px;">chat</span>
+<span>Chat WhatsApp</span>
+</a>
+<a class="btn-red btn-cat" href="https://wa.me/c/5492613175222" target="_blank">
+<span class="material-symbols-outlined" style="font-size: 22px;">inventory_2</span>
+<span>Catálogo</span>
+</a>
+<a class="btn-red btn-ig" href="https://www.instagram.com/sergioricardo.molina?igsi=OG84bTUxanllMnh4" target="_blank">
+<span class="material-symbols-outlined" style="font-size: 22px;">photo_camera_back</span>
+<span>Instagram</span>
+</a>
 </div>
 </main>
-<!-- Barra Fija Inferior de Pedido y WhatsApp -->
-<div class="fixed bottom-0 left-0 right-0 z-40 bg-[#131313]/95 backdrop-blur-md border-t border-[#222222] p-3 sm:p-4 shadow-2xl" id="bottomOrderBar">
-<div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-<!-- Resumen de Selección -->
-<div class="flex items-center justify-between w-full sm:w-auto gap-4">
-<div class="flex items-center gap-2 text-xs sm:text-sm">
-<span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] animate-pulse"></span>
-<span class="font-bold text-white" id="selectionCountText">0 fotos seleccionadas</span>
-<span class="text-[#8b9199] font-mono font-semibold" id="selectionTotalText">($0)</span>
+<!-- BARRA FLOTANTE FIJA PARA DESCARGA DE SELECCIONADAS EN ARCHIVO ZIP -->
+<div class="barra-zip-flotante" id="barra-zip-flotante" style="display: none;">
+<div class="resumen-seleccion-zip">
+<div style="display:flex; align-items:center; gap:8px;">
+<span class="badge-contador-zip" id="lbl-contador-seleccionadas">0 seleccionadas</span>
+<span style="font-size:0.85rem; color:#e5e2e1; font-weight:600;">Listas para comprimir</span>
 </div>
-<button class="text-[11px] text-[#8b9199] hover:text-red-400 underline transition-colors" onclick="limpiarSeleccion()" type="button">Vaciar todo</button>
+<button class="btn-vaciar-seleccion" onclick="vaciarSeleccion()">Limpiar</button>
 </div>
-<!-- Botones de Acción: Descarga y Encargo de Impresas por WhatsApp -->
-<div class="w-full sm:w-auto flex flex-col xs:flex-row items-stretch sm:items-center gap-2">
-<button id="btnDescargarZip" class="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl bg-[#005580] hover:bg-[#0077b3] border border-[#0088cc] text-white font-headline font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-black/50 active:scale-95 transition-all" onclick="descargarSeleccionadas()" type="button"><span class="material-symbols-outlined text-[19px]">download</span><span id="txtBtnDescargar">Descargar (0)</span></button>
-<button class="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl bg-[#25d366] hover:bg-[#20ba5a] text-black font-headline font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-black/50 active:scale-95 transition-all" onclick="enviarPedidoWhatsApp()" type="button"><span class="material-symbols-outlined text-[20px]">chat</span><span>Encargar Impresas</span></button>
-</div>
-</div>
-</div>
-<!-- Modal Visor Ampliado con Blindaje y Marca de Agua -->
-<div class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between items-center p-4" id="photoModal">
-<!-- Barra superior del visor -->
-<div class="w-full flex items-center justify-between text-xs text-[#8b9199] z-50">
-<span class="font-mono text-white truncate max-w-[200px] sm:max-w-md" id="modalFilename">Foto</span>
-<button class="w-10 h-10 rounded-full bg-[#181818] border border-[#292929] flex items-center justify-center text-white hover:text-red-400 active:scale-90 transition-all" onclick="cerrarVisor()" type="button">
-<span class="material-symbols-outlined text-[22px]">close</span>
+<button class="btn-descargar-zip-accion" id="btn-empaquetar-zip" onclick="descargarLoteZip()">
+<span class="material-symbols-outlined" style="font-size: 19px;">folder_zip</span>
+<span id="txt-btn-zip">Descargar Lote en ZIP</span>
 </button>
 </div>
-<!-- Área de imagen con protección anti-copia -->
-<div class="relative flex-1 w-full max-h-[78vh] flex items-center justify-center my-2 overflow-hidden" onclick="cerrarVisorFondo(event)">
-<!-- Imagen -->
-<img alt="Vista previa oficial" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl unselectable pointer-events-none" id="modalImage" src=""/>
-<!-- Navegación lateral táctil y desktop -->
-<button class="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center z-50 active:scale-90 transition-all" onclick="cambiarFoto(-1, event)" type="button">
-<span class="material-symbols-outlined text-[26px]">chevron_left</span>
+<!-- BARRA FLOTANTE DE PEDIDO DE IMPRESAS POR WHATSAPP -->
+<div class="barra-impresas-flotante" id="barra-impresas-flotante">
+<div class="resumen-seleccion-zip">
+<div style="display:flex; align-items:center; gap:8px;">
+<span class="badge-contador-zip" id="lbl-contador-impresas" style="background:#facc15; color:#111111;">0 impresas</span>
+<span id="lbl-total-impresas" style="font-size:0.9rem; color:#ffffff; font-weight:700; font-family:monospace;">$0</span>
+</div>
+<button class="btn-vaciar-seleccion" onclick="vaciarImpresas()">Limpiar</button>
+</div>
+<button class="btn-encargar-wsp" onclick="enviarPedidoImpresasWhatsApp()" type="button">
+<span class="material-symbols-outlined" style="font-size: 19px;">chat</span>
+<span>Encargar Impresas por WhatsApp</span>
 </button>
-<button class="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center z-50 active:scale-90 transition-all" onclick="cambiarFoto(1, event)" type="button">
-<span class="material-symbols-outlined text-[26px]">chevron_right</span>
+</div>
+<!-- VISOR MODAL AMPLIO -->
+<div class="modal-visor" id="modal-visor" onclick="cerrarVisorFondo(event)">
+<span class="btn-cerrar-visor" onclick="cerrarVisor()">✕</span>
+<span class="btn-nav-visor btn-nav-prev" onclick="cambiarFoto(-1, event)">❮</span>
+<img alt="Vista Previa en Alta Resolución" id="img-ampliada" src=""/>
+<span class="btn-nav-visor btn-nav-next" onclick="cambiarFoto(1, event)">❯</span>
+<button class="btn-visor-impresa" id="btn-visor-impresa" onclick="toggleImpresaDesdeVisor(event)" type="button">
+<span class="material-symbols-outlined" style="font-size:18px;">print</span>
+<span id="txt-visor-impresa">Encargar Impresa ($7.500)</span>
 </button>
 </div>
-<!-- Controles de selección dentro del visor -->
-<div class="w-full max-w-sm flex items-center justify-center gap-2 p-2 bg-[#181818] border border-[#292929] rounded-xl z-50" id="modalControlsBox">
-<!-- Se inyecta botón dual según la foto activa -->
-</div>
-</div>
-<script>
-    // Configuración centralizada y credenciales
+<footer class="text-center">
+<p>© Sergio Ricardo Molina · Fotografía Profesional · Mendoza, Argentina</p>
+</footer><script>
+  (function() {
     const SUPABASE_URL = 'https://zbixojacwvanucxlrdcd.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiaXhvamFjd3ZhbnVjeGxyZGNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1MzgxMzQsImV4cCI6MjEwNDExNDEzNH0.Wz35IGTGzdHuHOm2EbTsGSLBZfhw67Wt7UXBbMXek68';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiaXhvamFjd3ZhbnVjeGxyZGNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1MzgxMzQsImV4cCI6MjEwNDExNDEzNH0.Wz35IGTGzdHuHOm2EbTsGSLBZfhw67Wt7UXBbMXek68';
+    const API_KEY_DRIVE = 'AIzaSyAHNvLODt54qLomj14TUPbQyo-KJ_HO4ZM';
+    const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    // 1. Detección automática de dispositivo propio y exclusión
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('sergio') === '1' || urlParams.get('admin') === '1' || urlParams.get('ignorar') === '1') {
+        localStorage.setItem('dispositivo_token', 'sergio_molina_master_device');
+        localStorage.setItem('ignorar_visita', 'true');
+        sessionStorage.setItem('es_admin_sergio', 'true');
+        urlParams.delete('sergio');
+        urlParams.delete('admin');
+        urlParams.delete('ignorar');
+        const cleanUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '') + window.location.hash;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    } catch (e) { console.warn('Error gestionando token admin:', e); }
+
+    // 2. Función blindada de registro de visitas y analítica
+    async function registrarVisita(tipo, detalle) {
+      try {
+        if (!sbClient) return;
+        if (localStorage.getItem('ignorar_visita') === 'true' || localStorage.getItem('dispositivo_token') === 'sergio_molina_master_device' || sessionStorage.getItem('es_admin_sergio') === 'true') {
+          return;
+        }
+        const token = localStorage.getItem('dispositivo_token');
+        if (token) {
+          const { data: ignorado } = await sbClient.from('dispositivos_ignorados').select('id').eq('token', token).maybeSingle();
+          if (ignorado) {
+            localStorage.setItem('ignorar_visita', 'true');
+            return;
+          }
+        }
+        const dispositivo = window.innerWidth <= 640 ? 'mobile' : (window.innerWidth <= 1024 ? 'tablet' : 'desktop');
+        await sbClient.from('visitas').insert([{
+          tipo: tipo || 'visita_privada',
+          pagina: 'discretas.html',
+          album_titulo: window.tituloActual || document.getElementById('titulo-galeria')?.innerText || 'Galería Privada',
+          detalle: detalle || 'Acceso a sesión privada',
+          dispositivo: dispositivo,
+          origen: document.referrer || 'directo'
+        }]);
+      } catch (err) {
+        console.warn('Registro de métrica privada omitido:', err);
+      }
+    }
+    window.registrarVisita = registrarVisita;
+    window.registrarMetrica = registrarVisita;
+  })();
+</script>
+<script>
+    // CREDENCIALES OFICIALES SUPABASE & GOOGLE DRIVE
+    const SUPABASE_URL = 'https://zbixojacwvanucxlrdcd.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpiaXhvamFjd3ZhbnVjeGxyZGNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1MzgxMzQsImV4cCI6MjEwNDExNDEzNH0.Wz35IGTGzdHuHOm2EbTsGSLBZfhw67Wt7UXBbMXek68';
     const API_KEY_DRIVE = 'AIzaSyAHNvLODt54qLomj14TUPbQyo-KJ_HO4ZM';
 
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    let listaFotos = [];
+    let seleccionadas = new Set();
+    let impresasSeleccionadas = new Set();
+    let indiceVisor = 0;
+    let tituloActual = 'Tu Sesión Privada';
     let TARIFA_IMPRESA = 7500;
     let TARIFA_DIGITAL = 2500;
     let WHATSAPP_OFICIAL = '5492613175222';
 
-    let supabaseClient = null;
-    if (window.supabase && typeof window.supabase.createClient === 'function') {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-
-    // ==========================================
-    // BLOQUE MAESTRO DE EXCLUSIÓN DE DISPOSITIVOS
-    // ==========================================
-    let ES_DISPOSITIVO_IGNORADO = false;
-    let dispositivoToken = localStorage.getItem('dispositivo_token') || '';
-
-    if (!dispositivoToken) {
-      dispositivoToken = 'dev_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now().toString(36);
-      localStorage.setItem('dispositivo_token', dispositivoToken);
-    }
-
-    async function verificarExclusionDispositivo() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const isMagicParam = urlParams.get('sergio') === '1' || 
-                           urlParams.get('admin') === '1' || 
-                           urlParams.get('ignorar') === '1';
-
-      if (isMagicParam) {
-        localStorage.setItem('ignorar_visita', 'true');
-        localStorage.setItem('sergio_master_admin', 'true');
-        dispositivoToken = 'sergio_molina_master_device';
-        localStorage.setItem('dispositivo_token', dispositivoToken);
-        ES_DISPOSITIVO_IGNORADO = true;
-      }
-
-      if (localStorage.getItem('ignorar_visita') === 'true' || 
-          localStorage.getItem('sergio_master_admin') === 'true' || 
-          dispositivoToken === 'sergio_molina_master_device') {
-        ES_DISPOSITIVO_IGNORADO = true;
-      }
-
-      // Verificación en Supabase contra tabla dispositivos_ignorados
-      if (supabaseClient && !ES_DISPOSITIVO_IGNORADO) {
-        try {
-          const { data, error } = await supabaseClient
-            .from('dispositivos_ignorados')
-            .select('token')
-            .eq('token', dispositivoToken)
-            .limit(1);
-
-          if (!error && data && data.length > 0) {
-            ES_DISPOSITIVO_IGNORADO = true;
-            localStorage.setItem('ignorar_visita', 'true');
-          }
-        } catch (e) {
-          // Silencioso
-        }
-      }
-
-      // Mostrar badge discreto al dueño/administrador si está excluido
-      if (ES_DISPOSITIVO_IGNORADO) {
-        const badge = document.getElementById('badge-dispositivo-ignorado');
-        if (badge) {
-          badge.classList.remove('hidden');
-          badge.classList.add('inline-flex');
-        }
-      }
-
-      return ES_DISPOSITIVO_IGNORADO;
-    }
-
-    // Registrador seguro y filtrado de métricas en tabla 'visitas'
-    async function registrarMetrica(tipo, metadata = {}) {
-      if (ES_DISPOSITIVO_IGNORADO) {
-        console.debug(`[Métricas Sergio Molina] Dispositivo propio/admin omitido: "${tipo}"`);
-        return;
-      }
-      if (!supabaseClient) return;
-
-      try {
-        const esMovil = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
-        let origen = 'directo';
-        if (document.referrer) {
-          try { origen = new URL(document.referrer).hostname || 'directo'; } catch (_) { origen = document.referrer; }
-        }
-        const detalle = metadata && metadata.foto_nombre
-          ? `Foto: ${metadata.foto_nombre}`
-          : (tipo === 'clic_whatsapp'
-              ? `Pedido WhatsApp (${metadata.total_fotos || 0} fotos)`
-              : `Galería: ${currentAlbumTitle || 'Evento Escolar Oficial'}`);
-
-        const payload = {
-          tipo: tipo || 'visita_galeria',
-          pagina: 'discretas.html',
-          album_id: (metadata && metadata.folder_id) || null,
-          album_titulo: currentAlbumTitle || 'Galería Discreta',
-          detalle: detalle,
-          dispositivo: esMovil ? 'mobile' : 'desktop',
-          origen: origen
-        };
-
-        await supabaseClient.from('visitas').insert([payload]);
-      } catch (err) {
-        console.warn('Error al registrar métrica:', err);
-      }
-    }
-
-    // Estado local
-    let fotosList = [];
-    let selecciones = {}; // { [id]: { impresa: boolean, digital: boolean, name: string } }
-    let modalIndex = 0;
-    let currentAlbumTitle = 'Evento Escolar Oficial';
-
-    // Parseo seguro de números
     function parseNumeric(val) {
       const clean = String(val).replace(/\D/g, '');
       return clean ? parseInt(clean, 10) : 0;
@@ -390,80 +816,97 @@
       return '$' + (parseNumeric(val) || 0).toLocaleString('es-AR');
     }
 
-    function actualizarEtiquetasPrecios() {
+    function actualizarTarifasUI() {
       const elImp = document.getElementById('lbl-tarifa-impresa');
       const elDig = document.getElementById('lbl-tarifa-digital');
-      if (elImp) elImp.textContent = formatPrice(TARIFA_IMPRESA);
-      if (elDig) elDig.textContent = formatPrice(TARIFA_DIGITAL);
-      actualizarResumenSeleccion();
+      if (elImp) elImp.innerText = formatPrice(TARIFA_IMPRESA);
+      if (elDig) elDig.innerText = formatPrice(TARIFA_DIGITAL);
+      document.querySelectorAll('[id^="txt-impresa-"]').forEach(el => {
+        const id = el.id.replace('txt-impresa-', '');
+        el.innerText = impresasSeleccionadas.has(id)
+          ? `Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})`
+          : `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
+      });
+      actualizarBarraImpresas();
+      actualizarBotonVisorImpresa();
     }
 
-    // 1. Sincronización en vivo de Tarifas desde Supabase (tabla configuracion con id=1)
-    async function sincronizarTarifasEnVivo() {
-      // Carga inmediata de respaldo local
+    async function sincronizarTarifasPrivadas() {
       const localImp = localStorage.getItem('tarifa_impresa');
       const localDig = localStorage.getItem('tarifa_digital');
       const localWa = localStorage.getItem('numero_whatsapp');
-
       if (localImp) TARIFA_IMPRESA = parseNumeric(localImp) || 7500;
       if (localDig) TARIFA_DIGITAL = parseNumeric(localDig) || 2500;
       if (localWa) WHATSAPP_OFICIAL = localWa.replace(/\D/g, '');
-
-      actualizarEtiquetasPrecios();
-
-      if (!supabaseClient) return;
+      actualizarTarifasUI();
 
       try {
-        const { data, error } = await supabaseClient
-          .from('configuracion')
-          .select('*')
-          .eq('id', 1)
-          .limit(1);
-
-        if (!error && data && data.length > 0) {
-          const conf = data[0];
-          if (conf.tarifa_impresa !== undefined) {
-            TARIFA_IMPRESA = parseNumeric(conf.tarifa_impresa) || 7500;
-            localStorage.setItem('tarifa_impresa', String(TARIFA_IMPRESA));
-          }
-          if (conf.tarifa_digital !== undefined) {
-            TARIFA_DIGITAL = parseNumeric(conf.tarifa_digital) || 2500;
-            localStorage.setItem('tarifa_digital', String(TARIFA_DIGITAL));
-          }
-          if (conf.whatsapp) {
-            WHATSAPP_OFICIAL = String(conf.whatsapp).replace(/\D/g, '');
-            localStorage.setItem('numero_whatsapp', WHATSAPP_OFICIAL);
-          }
-          actualizarEtiquetasPrecios();
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/configuracion?id=eq.1&select=*`, {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+        });
+        if (!res.ok) return;
+        const arr = await res.json();
+        const conf = Array.isArray(arr) ? arr[0] : null;
+        if (!conf) return;
+        if (conf.tarifa_impresa !== undefined && parseNumeric(conf.tarifa_impresa) > 0) {
+          TARIFA_IMPRESA = parseNumeric(conf.tarifa_impresa);
+          localStorage.setItem('tarifa_impresa', String(TARIFA_IMPRESA));
         }
-      } catch (err) {
-        console.warn('Consulta en vivo de tarifas falló, usando local:', err);
-      }
+        if (conf.tarifa_digital !== undefined && parseNumeric(conf.tarifa_digital) > 0) {
+          TARIFA_DIGITAL = parseNumeric(conf.tarifa_digital);
+          localStorage.setItem('tarifa_digital', String(TARIFA_DIGITAL));
+        }
+        if (conf.whatsapp) {
+          WHATSAPP_OFICIAL = String(conf.whatsapp).replace(/\D/g, '');
+          localStorage.setItem('numero_whatsapp', WHATSAPP_OFICIAL);
+        }
+        actualizarTarifasUI();
+      } catch (_) {}
     }
 
-    // Escuchar sincronizaciones entre pestañas
-    try {
-      if ('BroadcastChannel' in window) {
-        const channel = new BroadcastChannel('tarifas_escolar_channel');
-        channel.onmessage = (e) => {
-          if (e.data && e.data.type === 'TARIFAS_UPDATED') {
-            if (e.data.tarifa_impresa) TARIFA_IMPRESA = parseNumeric(e.data.tarifa_impresa);
-            if (e.data.tarifa_digital) TARIFA_DIGITAL = parseNumeric(e.data.tarifa_digital);
-            if (e.data.whatsapp) WHATSAPP_OFICIAL = String(e.data.whatsapp).replace(/\D/g, '');
-            actualizarEtiquetasPrecios();
-          }
-        };
-      }
-    } catch (_) {}
+    if ('BroadcastChannel' in window) {
+      const channel = new BroadcastChannel('tarifas_escolar_channel');
+      channel.onmessage = (e) => {
+        if (e.data && e.data.type === 'TARIFAS_UPDATED') {
+          if (e.data.tarifa_impresa) TARIFA_IMPRESA = parseNumeric(e.data.tarifa_impresa);
+          if (e.data.tarifa_digital) TARIFA_DIGITAL = parseNumeric(e.data.tarifa_digital);
+          if (e.data.whatsapp) WHATSAPP_OFICIAL = String(e.data.whatsapp).replace(/\D/g, '');
+          actualizarTarifasUI();
+        }
+      };
+    }
 
     window.addEventListener('storage', (e) => {
       if (e.key === 'tarifa_impresa' || e.key === 'tarifa_digital' || e.key === 'numero_whatsapp') {
-        sincronizarTarifasEnVivo();
+        sincronizarTarifasPrivadas();
       }
     });
 
-    // 2. Extracción de ID de Google Drive
-    function extraerFolderId(input) {
+    // REGISTRO DE ANALÍTICA EN SUPABASE
+    async function registrarMetrica(tipo, detalle) {
+      try {
+        if (!supabaseClient) return;
+        if (
+          sessionStorage.getItem('es_admin_sergio') === 'true' ||
+          localStorage.getItem('es_admin_sergio') === 'true' ||
+          localStorage.getItem('ignorar_visita') === 'true' ||
+          localStorage.getItem('dispositivo_token') === 'sergio_molina_master_device'
+        ) return;
+        const dispositivo = window.innerWidth <= 640 ? 'mobile' : 'desktop';
+        await supabaseClient.from('visitas').insert([{
+          tipo: tipo || 'visita_privada',
+          pagina: 'discretas.html',
+          album_titulo: tituloActual,
+          detalle: detalle || 'Acceso a galería privada',
+          dispositivo: dispositivo,
+          origen: document.referrer || 'directo'
+        }]);
+      } catch (err) {
+        console.warn("Métrica privada:", err);
+      }
+    }
+
+    function extraerIdDrive(input) {
       if (!input) return '';
       const str = String(input).trim();
       const matchFolder = str.match(/folders\/([a-zA-Z0-9_-]+)/);
@@ -475,33 +918,24 @@
       return str.split('?')[0].split('#')[0].replace(/.*drive\.google\.com\//, '').trim();
     }
 
-    // 3. Inicialización del Álbum Discreto (Validación de Clave obligatoria)
     function mostrarGateClaveDiscreta(mensajeError = '') {
-      const loadingBox = document.getElementById('loadingBox');
-      const emptyBox = document.getElementById('emptyBox');
-      const grid = document.getElementById('galleryGrid');
-      if (loadingBox) loadingBox.classList.add('hidden');
-      if (emptyBox) emptyBox.classList.add('hidden');
-      if (!grid) return;
-
-      const gTitle = document.getElementById('galleryTitle');
-      if (gTitle && (!currentAlbumTitle || currentAlbumTitle === 'Evento Escolar Oficial')) {
-        gTitle.textContent = 'Galería Discreta Protegida';
+      const contenedor = document.getElementById('contenedor-fotos-privadas');
+      if (!contenedor) return;
+      if (!tituloActual || tituloActual === 'Tu Sesión Privada') {
+        document.getElementById('titulo-galeria').innerText = 'Galería Discreta Protegida';
       }
-      grid.className = 'w-full';
-      grid.innerHTML = `
-        <div class="max-w-md mx-auto my-8 bg-[#181818] border border-[#2c2c2c] rounded-2xl p-6 text-center shadow-2xl">
-          <div class="w-12 h-12 rounded-full bg-purple-950/50 border border-purple-500/40 text-purple-300 flex items-center justify-center mx-auto mb-3">
-            <span class="material-symbols-outlined text-[26px]">key</span>
-          </div>
-          <h2 class="text-lg font-headline font-bold text-white">Acceso con Clave</h2>
-          <p class="text-xs text-[#8b9199] mt-1 mb-4">Ingresá el código o PIN entregado por el fotógrafo para ver y encargar tus fotos.</p>
-          ${mensajeError ? `<p class="text-xs text-red-400 bg-red-950/30 border border-red-500/30 rounded-lg py-2 px-3 mb-3">${mensajeError}</p>` : ''}
-          <form onsubmit="desbloquearDiscreta(event)" class="space-y-3">
+      document.getElementById('lbl-clave-autorizada').innerText = 'Requerida';
+      contenedor.innerHTML = `
+        <div class="estado-mensaje-box" style="max-width:440px; margin:24px auto; grid-column:1/-1;">
+          <span class="material-symbols-outlined" style="color:#38bdf8;">key</span>
+          <h3>Acceso con Clave</h3>
+          <p>Ingresá el código o PIN entregado por el fotógrafo para ver, descargar y encargar tus fotos.</p>
+          ${mensajeError ? `<p style="color:#f87171; background:rgba(127,29,29,0.25); border:1px solid rgba(239,68,68,0.35); border-radius:8px; padding:8px 12px; margin-bottom:14px;">${mensajeError}</p>` : ''}
+          <form onsubmit="desbloquearDiscreta(event)" style="display:flex; flex-direction:column; gap:10px; max-width:300px; margin:0 auto;">
             <input id="inputClaveDiscreta" type="text" required placeholder="Ingresá tu clave..."
-              class="w-full bg-[#111111] border border-[#333333] focus:border-purple-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono text-center outline-none"/>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#005580] hover:bg-[#0077b3] text-white text-xs font-bold transition-all active:scale-95">
-              Desbloquear Galería
+              style="width:100%; background:#111; border:1px solid #333; border-radius:10px; padding:10px 14px; color:#fff; font-family:monospace; text-align:center; outline:none;" />
+            <button type="submit" class="btn-reintentar" style="justify-content:center;">
+              <span>Desbloquear Galería</span>
             </button>
           </form>
         </div>
@@ -517,26 +951,26 @@
       window.location.href = url.toString();
     }
 
-    async function inicializarGaleria() {
-      await verificarExclusionDispositivo();
-      await sincronizarTarifasEnVivo();
-
+    // INICIALIZAR SESIÓN DISCRETA (CON CLAVE OBLIGATORIA)
+    async function iniciarSesionPrivada() {
       const params = new URLSearchParams(window.location.search);
-      const paramId = params.get('id');
-      const paramFolder = params.get('folder');
+      const paramKey = params.get('key') || params.get('clave') || params.get('pass');
+      const paramId = params.get('id') || params.get('folder');
       const paramTitulo = params.get('titulo');
-      const paramKey = params.get('key') || params.get('clave') || params.get('pass') || '';
 
       if (paramTitulo) {
-        currentAlbumTitle = decodeURIComponent(paramTitulo);
-        const gTitle = document.getElementById('galleryTitle');
-        if (gTitle) gTitle.textContent = currentAlbumTitle;
+        tituloActual = decodeURIComponent(paramTitulo);
+        document.getElementById('titulo-galeria').innerText = tituloActual;
       }
 
       if (!paramKey || paramKey.trim() === '') {
         mostrarGateClaveDiscreta();
         return;
       }
+
+      document.getElementById('lbl-clave-autorizada').innerText = paramKey.toUpperCase();
+
+      let folderId = '';
 
       function coincideClaveLista(passwordField, inputKey) {
         if (!passwordField || !inputKey) return false;
@@ -545,537 +979,462 @@
         return String(passwordField).split(',').map(k => k.trim().toLowerCase()).filter(Boolean).includes(target);
       }
 
-      let folderId = '';
-
-      // Validar clave en Supabase (galeria / galerias) - soporta múltiples claves separadas por coma
+      // 1. Buscar en Supabase por la clave (soporta múltiples claves separadas por coma)
       if (supabaseClient) {
         try {
-          let { data } = await supabaseClient.from('galeria').select('*').ilike('password', `%${paramKey.trim()}%`);
-          let match = Array.isArray(data) ? data.find(r => coincideClaveLista(r.password, paramKey)) : null;
-          if (!match) {
-            const res2 = await supabaseClient.from('galerias').select('*').ilike('password', `%${paramKey.trim()}%`);
-            if (Array.isArray(res2.data)) match = res2.data.find(r => coincideClaveLista(r.password, paramKey)) || null;
+          let { data: rows } = await supabaseClient
+            .from('galeria')
+            .select('*')
+            .ilike('password', `%${paramKey.trim()}%`);
+
+          let data = Array.isArray(rows) ? rows.find(r => coincideClaveLista(r.password, paramKey)) : null;
+
+          if (!data) {
+            const resFallback = await supabaseClient
+              .from('galerias')
+              .select('*')
+              .ilike('password', `%${paramKey.trim()}%`);
+            if (Array.isArray(resFallback.data)) {
+              data = resFallback.data.find(r => coincideClaveLista(r.password, paramKey)) || null;
+            }
           }
-          if (match) {
-            if (match.es_privada === true) {
-              window.location.href = `privadas.html?key=${encodeURIComponent(paramKey)}&id=${encodeURIComponent(match.id || '')}&titulo=${encodeURIComponent(match.titulo || '')}`;
+
+          if (data) {
+            if (data.es_privada === true) {
+              window.location.href = `privadas.html?key=${encodeURIComponent(paramKey)}&id=${encodeURIComponent(data.id || '')}&titulo=${encodeURIComponent(data.titulo || '')}`;
               return;
             }
-            currentAlbumTitle = match.titulo || currentAlbumTitle;
-            document.getElementById('galleryTitle').textContent = currentAlbumTitle;
-            const driveEnlace = match.drive_url || match.url_drive || match.enlace_drive || match.folder_id || '';
-            folderId = extraerFolderId(driveEnlace);
+            if (data.titulo) {
+              tituloActual = data.titulo;
+              document.getElementById('titulo-galeria').innerText = tituloActual;
+            }
+            const enlace = data.drive_url || data.enlace_drive || '';
+            folderId = extraerIdDrive(enlace);
           }
-        } catch (e) {
-          console.warn('Error validando clave discreta:', e);
+        } catch (ex) {
+          console.warn("Falla de consulta en Supabase:", ex);
         }
       }
 
-      // Fallback localStorage si no vino de Supabase
+      // Fallback localStorage
       if (!folderId) {
         try {
           const locales = JSON.parse(localStorage.getItem('galerias_locales') || '[]');
           const m = locales.find(g => coincideClaveLista(g.password, paramKey));
           if (m) {
-            currentAlbumTitle = m.titulo || currentAlbumTitle;
-            document.getElementById('galleryTitle').textContent = currentAlbumTitle;
-            folderId = extraerFolderId(m.drive_url || m.folder_id || '');
+            tituloActual = m.titulo || tituloActual;
+            document.getElementById('titulo-galeria').innerText = tituloActual;
+            folderId = extraerIdDrive(m.drive_url || m.folder_id || '');
           }
         } catch (_) {}
       }
 
-      if (!folderId && paramFolder) folderId = extraerFolderId(paramFolder);
-      else if (!folderId && paramId) folderId = extraerFolderId(paramId);
+      if (!folderId && paramId) {
+        folderId = extraerIdDrive(paramId);
+      }
 
-      if (!folderId) {
+      if (!folderId || folderId.startsWith('ID_CARPETA_')) {
         mostrarGateClaveDiscreta('Clave incorrecta o galería discreta no encontrada.');
         return;
       }
 
-      // Registrar métrica de apertura de galería discreta (sólo visitas reales)
-      registrarMetrica('visita_galeria', { folder_id: folderId });
-
-      await cargarFotosDrivePaginadas(folderId);
+      registrarMetrica('visita_galeria', `Galería Discreta: ${tituloActual}`);
+      cargarFotosPrivadasDrive(folderId);
     }
 
-    // 4. Paginación completa de Google Drive (> 350 fotos sin límite de 100)
-    async function cargarFotosDrivePaginadas(folderId) {
-      const loadingBox = document.getElementById('loadingBox');
-      const emptyBox = document.getElementById('emptyBox');
-      const galleryGrid = document.getElementById('galleryGrid');
-
-      fotosList = [];
-      let pageToken = '';
-      let errorEncountered = false;
+    // CARGAR FOTOS DE GOOGLE DRIVE (CON PAGINACIÓN HASTA 1000 ARCHIVOS)
+    async function cargarFotosPrivadasDrive(folderId) {
+      const contenedor = document.getElementById('contenedor-fotos-privadas');
+      const urlDrive = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType+contains+'image/'&orderBy=name&pageSize=1000&key=${API_KEY_DRIVE}&fields=files(id,name,webContentLink)`;
 
       try {
-        do {
-          let url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType+contains+'image/'&orderBy=name&pageSize=100&key=${API_KEY_DRIVE}&fields=nextPageToken,files(id,name)`;
-          if (pageToken) {
-            url += `&pageToken=${encodeURIComponent(pageToken)}`;
-          }
+        const res = await fetch(urlDrive);
+        const datos = await res.json();
 
-          const response = await fetch(url);
-          const data = await response.json();
+        if (datos.error) {
+          mostrarMensajeError("Permisos de Acceso en Google Drive", "Verificá que la carpeta esté configurada con acceso 'Cualquier persona con el enlace puede ver'.");
+          return;
+        }
 
-          if (data.error) {
-            console.error('Error Google Drive API:', data.error);
-            errorEncountered = true;
-            break;
-          }
+        if (!datos.files || datos.files.length === 0) {
+          mostrarMensajeVacio();
+          return;
+        }
 
-          if (data.files && data.files.length > 0) {
-            data.files.forEach(file => {
-              fotosList.push({
-                id: file.id,
-                name: file.name || `Foto_${file.id}`,
-                thumb: `https://lh3.googleusercontent.com/d/${file.id}=w480`,
-                highRes: `https://lh3.googleusercontent.com/d/${file.id}=w800`,
-                originalUrl: `https://lh3.googleusercontent.com/d/${file.id}=s0`
-              });
-            });
-          }
+        listaFotos = datos.files.map(f => ({
+          id: f.id,
+          name: f.name || 'Fotografia.jpg',
+          thumb: `https://lh3.googleusercontent.com/d/${f.id}=w480`,
+          full: `https://lh3.googleusercontent.com/d/${f.id}=w800`,
+          originalUrl: `https://lh3.googleusercontent.com/d/${f.id}=s0`,
+          driveDownloadUrl: `https://drive.google.com/uc?export=download&id=${f.id}`
+        }));
 
-          pageToken = data.nextPageToken || '';
-        } while (pageToken);
-
+        renderizarFotosPrivadas();
       } catch (err) {
-        console.error('Error de conexión a Drive:', err);
-        errorEncountered = true;
+        mostrarMensajeError("Error de Conexión", "No se pudo sincronizar la carpeta de Google Drive. Por favor, reintentá.");
       }
+    }
 
-      loadingBox.classList.add('hidden');
+    // RENDERIZAR CUADRÍCULA DE FOTOS CON LOS DOS BOTONES EN EL PIE: "DESCARGAR" Y "SELECCIONAR"
+    function renderizarFotosPrivadas() {
+      const contenedor = document.getElementById('contenedor-fotos-privadas');
+      contenedor.innerHTML = '';
 
-      if (errorEncountered || fotosList.length === 0) {
-        emptyBox.classList.remove('hidden');
+      listaFotos.forEach((foto, index) => {
+        const tarjeta = document.createElement('article');
+        tarjeta.className = 'tarjeta-foto-privada';
+        tarjeta.id = `card-privada-${foto.id}`;
+
+        tarjeta.innerHTML = `
+          <div class="contenedor-img-privada" onclick="abrirVisor(${index})">
+            <img src="${foto.thumb}" alt="${foto.name}" loading="lazy" onerror="this.src='https://lh3.googleusercontent.com/d/${foto.id}'" />
+            <div class="badge-hd-overlay">HD Original</div>
+          </div>
+          <div class="pie-acciones-foto">
+            <!-- 1. BOTÓN DE DESCARGA DIRECTA INDIVIDUAL -->
+            <button class="btn-card-descarga" onclick="descargarFotoDirecta('${foto.id}', '${foto.name}', event)" title="Descargar esta foto en alta resolución">
+              <span class="material-symbols-outlined" style="font-size: 16px; color:#38bdf8;">download</span>
+              <span>Descargar</span>
+            </button>
+            <!-- 2. BOTÓN DE SELECCIÓN PARA DESCARGA COMPRIMIDA (ZIP) -->
+            <button class="btn-card-select" id="btn-select-${foto.id}" onclick="toggleSeleccionFoto('${foto.id}', event)" title="Marcar para descargar en grupo ZIP">
+              <span class="material-symbols-outlined" style="font-size: 16px;" id="icon-select-${foto.id}">check_box_outline_blank</span>
+              <span id="txt-select-${foto.id}">Seleccionar</span>
+            </button>
+            <!-- 3. BOTÓN PARA ENCARGAR COPIA IMPRESA 15x21 -->
+            <button class="btn-card-impresa" id="btn-impresa-${foto.id}" onclick="toggleImpresaFoto('${foto.id}', event)" title="Encargar copia impresa 15x21">
+              <span class="material-symbols-outlined" style="font-size: 16px;" id="icon-impresa-${foto.id}">print</span>
+              <span id="txt-impresa-${foto.id}">${impresasSeleccionadas.has(foto.id) ? `Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})` : `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`}</span>
+            </button>
+          </div>
+        `;
+        contenedor.appendChild(tarjeta);
+      });
+    }
+
+    // 1. DESCARGA DIRECTA DE UNA SOLA FOTOGRAFÍA (ALTA RESOLUCIÓN NATIVA Y SIN COMPRESIÓN)
+    async function descargarFotoDirecta(id, nombre, event) {
+      if (event) event.stopPropagation();
+      registrarMetrica('descarga_individual', `Foto: ${nombre}`);
+
+      try {
+        const urlOriginal = `https://lh3.googleusercontent.com/d/${id}=s0`;
+
+        // Descarga preferentemente mediante fetch Blob de la URL original nativa (=s0)
+        const respuesta = await fetch(urlOriginal);
+        if (!respuesta.ok) throw new Error('Respuesta de red no satisfactoria');
+
+        const blob = await respuesta.blob();
+        const urlBlob = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = urlBlob;
+        a.download = nombre.endsWith('.jpg') ? nombre : `${nombre}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(urlBlob), 2000);
+      } catch (e) {
+        // Fallback: descarga directa del binario nativo de Google Drive para preservar tamaño y resolución original
+        window.location.href = 'https://drive.google.com/uc?export=download&id=' + id;
+      }
+    }
+
+    // 2. TOGGLE DE SELECCIÓN MÚLTIPLE PARA DESCARGA COMPRIMIDA (ZIP)
+    function toggleSeleccionFoto(id, event) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(`card-privada-${id}`);
+      const icon = document.getElementById(`icon-select-${id}`);
+      const txt = document.getElementById(`txt-select-${id}`);
+
+      if (seleccionadas.has(id)) {
+        seleccionadas.delete(id);
+        if (card) card.classList.remove('seleccionada');
+        if (icon) {
+          icon.innerText = 'check_box_outline_blank';
+          icon.style.color = '#c0c7cf';
+        }
+        if (txt) txt.innerText = 'Seleccionar';
       } else {
-        renderizarGridFotos();
+        seleccionadas.add(id);
+        if (card) card.classList.add('seleccionada');
+        if (icon) {
+          icon.innerText = 'check_box';
+          icon.style.color = '#38bdf8';
+        }
+        if (txt) txt.innerText = 'Elegida';
+      }
+
+      actualizarBarraZip();
+    }
+
+    function actualizarBarraZip() {
+      const barra = document.getElementById('barra-zip-flotante');
+      const lblContador = document.getElementById('lbl-contador-seleccionadas');
+      const cant = seleccionadas.size;
+
+      if (cant > 0) {
+        barra.style.display = 'flex';
+        lblContador.innerText = `${cant} ${cant === 1 ? 'foto seleccionada' : 'fotos seleccionadas'}`;
+      } else {
+        barra.style.display = 'none';
+      }
+      posicionarBarrasInferiores();
+    }
+
+    function posicionarBarrasInferiores() {
+      const barraZip = document.getElementById('barra-zip-flotante');
+      const barraImp = document.getElementById('barra-impresas-flotante');
+      if (!barraZip || !barraImp) return;
+      const zipVisible = barraZip.style.display === 'flex';
+      const impVisible = barraImp.style.display === 'flex';
+      if (zipVisible && impVisible) {
+        barraImp.style.bottom = '82px';
+      } else {
+        barraImp.style.bottom = '14px';
       }
     }
 
-    // 5. Renderizar cuadrícula con selección dual e información clara
-    function renderizarGridFotos() {
-      const grid = document.getElementById('galleryGrid');
-      grid.innerHTML = '';
-      grid.classList.remove('hidden');
+    function toggleImpresaFoto(id, event) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(`card-privada-${id}`);
+      const txt = document.getElementById(`txt-impresa-${id}`);
+      const icon = document.getElementById(`icon-impresa-${id}`);
 
-      fotosList.forEach((foto, idx) => {
-        const sel = selecciones[foto.id] || { impresa: false, descarga: false };
-        const card = document.createElement('div');
-        card.className = 'bg-[#181818] border border-[#242424] hover:border-[#38bdf8]/40 rounded-xl overflow-hidden flex flex-col justify-between transition-all group';
-        card.id = `card-${foto.id}`;
-
-        card.innerHTML = `
-          <!-- Miniatura con Blindaje Anti-Copia -->
-          <div class="relative aspect-[3/2] sm:aspect-square bg-black overflow-hidden cursor-pointer" onclick="abrirVisor(${idx})">
-            <img 
-              src="${foto.thumb}" 
-              alt="${foto.name}" 
-              loading="lazy" 
-              class="w-full h-full object-cover unselectable group-hover:scale-105 transition-transform duration-300"
-              onerror="this.src='https://lh3.googleusercontent.com/d/${foto.id}=w480'"
-            />
-
-            <!-- Identificador de Foto -->
-            <div class="absolute bottom-1.5 left-1.5 bg-black/70 backdrop-blur-xs px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-mono text-white">
-              #${foto.name.replace(/\.[^/.]+$/, "")}
-            </div>
-          </div>
-
-          <!-- Selectores al pie: Descarga e Impresa -->
-          <div class="p-2 sm:p-2.5 grid grid-cols-2 gap-1.5 bg-[#181818]">
-            <button 
-              type="button"
-              id="btn-desc-${foto.id}"
-              onclick="toggleModalidad('${foto.id}', 'descarga')"
-              class="py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.descarga ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold shadow-md shadow-sky-950/40' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/40 hover:border-[#38bdf8]'}"
-            >
-              <span class="flex items-center gap-0.5">
-                <span class="material-symbols-outlined text-[13px]">${sel.descarga ? 'check_box' : 'download'}</span>
-                <span>Descargar</span>
-              </span>
-              <span class="text-[10px] opacity-90">${sel.descarga ? 'Elegida' : 'HD Original'}</span>
-            </button>
-
-            <button 
-              type="button"
-              id="btn-imp-${foto.id}"
-              onclick="toggleModalidad('${foto.id}', 'impresa')"
-              class="py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold shadow-md shadow-amber-950/40' : 'bg-[#121212] text-[#facc15] border-[#facc15]/40 hover:border-[#facc15]'}"
-            >
-              <span class="flex items-center gap-0.5">
-                <span class="material-symbols-outlined text-[13px]">${sel.impresa ? 'check_box' : 'print'}</span>
-                <span>Impresa</span>
-              </span>
-              <span class="text-[10px] opacity-90">${formatPrice(TARIFA_IMPRESA)}</span>
-            </button>
-          </div>
-        `;
-
-        grid.appendChild(card);
-      });
-
-      actualizarResumenSeleccion();
+      if (impresasSeleccionadas.has(id)) {
+        impresasSeleccionadas.delete(id);
+        if (card) card.classList.remove('impresa-elegida');
+        if (icon) icon.innerText = 'print';
+        if (txt) txt.innerText = `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
+      } else {
+        impresasSeleccionadas.add(id);
+        if (card) card.classList.add('impresa-elegida');
+        if (icon) icon.innerText = 'check_circle';
+        if (txt) txt.innerText = `Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})`;
+      }
+      actualizarBarraImpresas();
+      actualizarBotonVisorImpresa();
     }
 
-    // 6. Manejo de Selección Dual por Fotografía (Descarga / Impresa)
-    function toggleModalidad(fotoId, modalidad) {
-      const foto = fotosList.find(f => f.id === fotoId);
+    function toggleImpresaDesdeVisor(event) {
+      if (event) event.stopPropagation();
+      const foto = listaFotos[indiceVisor];
       if (!foto) return;
-
-      if (!selecciones[fotoId]) {
-        selecciones[fotoId] = { impresa: false, descarga: false, name: foto.name };
-      }
-
-      selecciones[fotoId][modalidad] = !selecciones[fotoId][modalidad];
-
-      if (!selecciones[fotoId].impresa && !selecciones[fotoId].descarga) {
-        delete selecciones[fotoId];
-      }
-
-      actualizarBotonCard(fotoId);
-      actualizarResumenSeleccion();
-      actualizarModalControls();
+      toggleImpresaFoto(foto.id, event);
     }
 
-    function actualizarBotonCard(fotoId) {
-      const sel = selecciones[fotoId] || { impresa: false, descarga: false };
-      const btnImp = document.getElementById(`btn-imp-${fotoId}`);
-      const btnDesc = document.getElementById(`btn-desc-${fotoId}`);
-
-      if (btnDesc) {
-        btnDesc.className = `py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.descarga ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold shadow-md shadow-sky-950/40' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/40 hover:border-[#38bdf8]'}`;
-        btnDesc.innerHTML = `
-          <span class="flex items-center gap-0.5">
-            <span class="material-symbols-outlined text-[13px]">${sel.descarga ? 'check_box' : 'download'}</span>
-            <span>Descargar</span>
-          </span>
-          <span class="text-[10px] opacity-90">${sel.descarga ? 'Elegida' : 'HD Original'}</span>
-        `;
-      }
-
-      if (btnImp) {
-        btnImp.className = `py-1.5 px-1 rounded-lg border text-[11px] font-semibold flex flex-col items-center justify-center transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold shadow-md shadow-amber-950/40' : 'bg-[#121212] text-[#facc15] border-[#facc15]/40 hover:border-[#facc15]'}`;
-        btnImp.innerHTML = `
-          <span class="flex items-center gap-0.5">
-            <span class="material-symbols-outlined text-[13px]">${sel.impresa ? 'check_box' : 'print'}</span>
-            <span>Impresa</span>
-          </span>
-          <span class="text-[10px] opacity-90">${formatPrice(TARIFA_IMPRESA)}</span>
-        `;
-      }
+    function actualizarBotonVisorImpresa() {
+      const btn = document.getElementById('btn-visor-impresa');
+      const txt = document.getElementById('txt-visor-impresa');
+      if (!btn || !txt || !listaFotos || listaFotos.length === 0) return;
+      const foto = listaFotos[indiceVisor];
+      if (!foto) return;
+      const elegida = impresasSeleccionadas.has(foto.id);
+      btn.classList.toggle('activo', elegida);
+      txt.innerText = elegida
+        ? `✓ Impresa Elegida (${formatPrice(TARIFA_IMPRESA)})`
+        : `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
     }
 
-    function limpiarSeleccion() {
-      selecciones = {};
-      fotosList.forEach(foto => actualizarBotonCard(foto.id));
-      actualizarResumenSeleccion();
-      actualizarModalControls();
+    function actualizarBarraImpresas() {
+      const barra = document.getElementById('barra-impresas-flotante');
+      const lblCant = document.getElementById('lbl-contador-impresas');
+      const lblTotal = document.getElementById('lbl-total-impresas');
+      if (!barra) return;
+      const cant = impresasSeleccionadas.size;
+      if (cant > 0) {
+        barra.style.display = 'flex';
+        if (lblCant) lblCant.innerText = `${cant} ${cant === 1 ? 'impresa' : 'impresas'}`;
+        if (lblTotal) lblTotal.innerText = formatPrice(cant * TARIFA_IMPRESA);
+      } else {
+        barra.style.display = 'none';
+      }
+      posicionarBarrasInferiores();
     }
 
-    // 7. Cálculo y Resumen Total
-    function actualizarResumenSeleccion() {
-      let cantImpresas = 0;
-      let cantDescargas = 0;
-
-      Object.values(selecciones).forEach(s => {
-        if (s.impresa) cantImpresas++;
-        if (s.descarga) cantDescargas++;
+    function vaciarImpresas() {
+      impresasSeleccionadas.clear();
+      document.querySelectorAll('.tarjeta-foto-privada').forEach(c => c.classList.remove('impresa-elegida'));
+      document.querySelectorAll('[id^="icon-impresa-"]').forEach(i => i.innerText = 'print');
+      document.querySelectorAll('[id^="txt-impresa-"]').forEach(t => {
+        t.innerText = `Encargar Impresa (${formatPrice(TARIFA_IMPRESA)})`;
       });
+      actualizarBarraImpresas();
+      actualizarBotonVisorImpresa();
+    }
 
-      const montoTotal = cantImpresas * TARIFA_IMPRESA;
+    function enviarPedidoImpresasWhatsApp() {
+      if (impresasSeleccionadas.size === 0) return;
+      const fotosElegidas = Array.from(impresasSeleccionadas)
+        .map(id => listaFotos.find(f => f.id === id))
+        .filter(Boolean);
+      const nombres = fotosElegidas.map(f => f.name);
+      const total = nombres.length * TARIFA_IMPRESA;
 
-      const countText = document.getElementById('selectionCountText');
-      const totalText = document.getElementById('selectionTotalText');
-      const txtDesc = document.getElementById('txtBtnDescargar');
+      registrarMetrica('whatsapp_click', `Pedido Impresas Privada (${nombres.length} fotos)`);
 
-      if (countText) {
-        countText.textContent = `${cantImpresas} imp. · ${cantDescargas} desc.`;
-      }
-      if (totalText) {
-        totalText.textContent = formatPrice(montoTotal);
-      }
-      if (txtDesc) {
-        txtDesc.textContent = `Descargar (${cantDescargas})`;
+      let mensaje = `Hola Sergio Ricardo Molina, quiero encargar copias impresas de mi galería privada:\n`;
+      mensaje += `*Álbum:* ${tituloActual}\n\n`;
+      mensaje += `📸 *COPIAS IMPRESAS 15x21 cm* (${formatPrice(TARIFA_IMPRESA)} c/u):\n`;
+      mensaje += `• Cantidad: ${nombres.length} foto(s)\n`;
+      mensaje += `• Archivos: ${nombres.join(', ')}\n\n`;
+      mensaje += `💰 *TOTAL ESTIMADO:* ${formatPrice(total)}\n\n`;
+      mensaje += `¿Me confirmás los datos de pago y plazos de entrega? Muchas gracias.`;
+
+      window.open(`https://wa.me/${WHATSAPP_OFICIAL}?text=${encodeURIComponent(mensaje)}`, '_blank');
+    }
+
+    function vaciarSeleccion() {
+      seleccionadas.clear();
+      document.querySelectorAll('.tarjeta-foto-privada').forEach(c => c.classList.remove('seleccionada'));
+      document.querySelectorAll('[id^="icon-select-"]').forEach(i => {
+        i.innerText = 'check_box_outline_blank';
+        i.style.color = '#c0c7cf';
+      });
+      document.querySelectorAll('[id^="txt-select-"]').forEach(t => t.innerText = 'Seleccionar');
+      actualizarBarraZip();
+    }
+
+    // 3. EMPAQUETAR Y DESCARGAR ARCHIVO ZIP CON JSZIP (RESOLUCIÓN ORIGINAL NATIVA =s0)
+    async function descargarLoteZip() {
+      if (seleccionadas.size === 0) return;
+
+      const btn = document.getElementById('btn-empaquetar-zip');
+      const txtBtn = document.getElementById('txt-btn-zip');
+      btn.disabled = true;
+      txtBtn.innerText = `Empaquetando ${seleccionadas.size} fotos...`;
+
+      registrarMetrica('descarga_lote_zip', `Total fotos: ${seleccionadas.size}`);
+
+      try {
+        const zip = new JSZip();
+        const fotosAComprimir = Array.from(seleccionadas).map(id => listaFotos.find(f => f.id === id)).filter(Boolean);
+
+        for (let i = 0; i < fotosAComprimir.length; i++) {
+          const f = fotosAComprimir[i];
+          txtBtn.innerText = `Descargando ${i + 1}/${fotosAComprimir.length}...`;
+          try {
+            // Se descarga cada foto usando su URL de resolución completa sin compresión (=s0)
+            const urlDescargaZip = f.originalUrl || `https://lh3.googleusercontent.com/d/${f.id}=s0`;
+            const resp = await fetch(urlDescargaZip);
+            const blob = await resp.blob();
+            const nombreLimpio = f.name.endsWith('.jpg') ? f.name : `${f.name}.jpg`;
+            zip.file(nombreLimpio, blob);
+          } catch (e) {
+            console.warn(`Foto omitida en zip: ${f.name}`, e);
+          }
+        }
+
+        txtBtn.innerText = 'Generando archivo ZIP...';
+        const contenidoZip = await zip.generateAsync({ type: 'blob' });
+        const urlZip = URL.createObjectURL(contenidoZip);
+        const a = document.createElement('a');
+        a.href = urlZip;
+        const nombreArchivoZip = `${tituloActual.replace(/[^a-zA-Z0-9]/g, '_')}_Fotos_HD.zip`;
+        a.download = nombreArchivoZip;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(urlZip), 4000);
+
+        txtBtn.innerText = '¡Descarga completa!';
+        setTimeout(() => {
+          btn.disabled = false;
+          txtBtn.innerText = 'Descargar Lote en ZIP';
+        }, 2500);
+      } catch (error) {
+        console.error("Error al generar ZIP:", error);
+        alert("Ocurrió un inconveniente al generar el archivo ZIP. Podés descargar las fotos individualmente.");
+        btn.disabled = false;
+        txtBtn.innerText = 'Descargar Lote en ZIP';
       }
     }
 
-    // 8. Visor Modal
-    function abrirVisor(idx) {
-      if (idx < 0 || idx >= fotosList.length) return;
-      modalIndex = idx;
-      const foto = fotosList[modalIndex];
-
-      const modal = document.getElementById('photoModal');
-      const modalImg = document.getElementById('modalImage');
-      const modalFn = document.getElementById('modalFilename');
-
-      if (modalImg) modalImg.src = foto.highRes;
-      if (modalFn) modalFn.textContent = `${foto.name} (${modalIndex + 1} de ${fotosList.length})`;
-
-      // Registrar métrica de visor ampliado
-      registrarMetrica('foto_visor_hd', { foto_id: foto.id, foto_nombre: foto.name });
-
-      actualizarModalControls();
-      modal.classList.remove('hidden');
+    // VISOR MODAL AMPLIO
+    function abrirVisor(index) {
+      if (!listaFotos || listaFotos.length === 0) return;
+      indiceVisor = index;
+      document.getElementById('img-ampliada').src = listaFotos[indiceVisor].full;
+      document.getElementById('modal-visor').style.display = 'flex';
+      actualizarBotonVisorImpresa();
+      registrarMetrica('visor_privado', `Foto: ${listaFotos[indiceVisor].name}`);
     }
 
     function cerrarVisor() {
-      const modal = document.getElementById('photoModal');
-      if (modal) modal.classList.add('hidden');
+      document.getElementById('modal-visor').style.display = 'none';
     }
 
     function cerrarVisorFondo(e) {
-      if (e.target.id === 'photoModal' || e.target.classList.contains('overflow-hidden')) {
-        cerrarVisor();
+      if (e.target && e.target.id === 'modal-visor') cerrarVisor();
+    }
+
+    function cambiarFoto(dir, event) {
+      if (event) event.stopPropagation();
+      indiceVisor += dir;
+      if (indiceVisor >= listaFotos.length) indiceVisor = 0;
+      else if (indiceVisor < 0) indiceVisor = listaFotos.length - 1;
+      document.getElementById('img-ampliada').src = listaFotos[indiceVisor].full;
+      actualizarBotonVisorImpresa();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('modal-visor');
+      if (modal && modal.style.display === 'flex') {
+        if (e.key === 'Escape') cerrarVisor();
+        else if (e.key === 'ArrowLeft') cambiarFoto(-1);
+        else if (e.key === 'ArrowRight') cambiarFoto(1);
       }
-    }
+    });
 
-    function cambiarFoto(delta, e) {
-      if (e) e.stopPropagation();
-      let nextIdx = modalIndex + delta;
-      if (nextIdx < 0) nextIdx = fotosList.length - 1;
-      if (nextIdx >= fotosList.length) nextIdx = 0;
-      abrirVisor(nextIdx);
-    }
-
-    function actualizarModalControls() {
-      const box = document.getElementById('modalControlsBox');
-      if (!box || fotosList.length === 0) return;
-      const foto = fotosList[modalIndex];
-      if (!foto) return;
-      const sel = selecciones[foto.id] || { impresa: false, descarga: false };
-
-      box.innerHTML = `
-        <button 
-          type="button" 
-          onclick="toggleModalidad('${foto.id}', 'descarga')"
-          class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.descarga ? 'bg-[#38bdf8] text-black border-[#38bdf8] font-bold' : 'bg-[#121212] text-[#38bdf8] border-[#38bdf8]/50'}"
-        >
-          <span class="material-symbols-outlined text-[16px]">${sel.descarga ? 'check_box' : 'download'}</span>
-          <span>${sel.descarga ? 'Descarga Elegida' : 'Descargar HD'}</span>
-        </button>
-        <button 
-          type="button" 
-          onclick="toggleModalidad('${foto.id}', 'impresa')"
-          class="flex-1 py-2.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${sel.impresa ? 'bg-[#facc15] text-black border-[#facc15] font-bold' : 'bg-[#121212] text-[#facc15] border-[#facc15]/50'}"
-        >
-          <span class="material-symbols-outlined text-[16px]">${sel.impresa ? 'check_box' : 'print'}</span>
-          <span>Impresa (${formatPrice(TARIFA_IMPRESA)})</span>
-        </button>
+    // MENSAJES DE ESTADO
+    function mostrarMensajeSinCarpeta() {
+      const contenedor = document.getElementById('contenedor-fotos-privadas');
+      contenedor.innerHTML = `
+        <div class="estado-mensaje-box">
+          <span class="material-symbols-outlined" style="color:#f87171;">lock_clock</span>
+          <h3>Galería privada no especificada o clave caducada</h3>
+          <p>No se encontró una carpeta de Google Drive asociada a esta clave o enlace. Verificá la contraseña ingresada con el fotógrafo o consultanos directamente.</p>
+          <a href="eventos.html" class="btn-reintentar">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+            <span>Ir a Eventos</span>
+          </a>
+        </div>
       `;
     }
 
-    // Teclado físico para visor
-    document.addEventListener('keydown', (e) => {
-      const modal = document.getElementById('photoModal');
-      if (modal && !modal.classList.contains('hidden')) {
-        if (e.key === 'Escape') cerrarVisor();
-        if (e.key === 'ArrowLeft') cambiarFoto(-1);
-        if (e.key === 'ArrowRight') cambiarFoto(1);
-      }
+    function mostrarMensajeVacio() {
+      const contenedor = document.getElementById('contenedor-fotos-privadas');
+      contenedor.innerHTML = `
+        <div class="estado-mensaje-box">
+          <span class="material-symbols-outlined">folder_empty</span>
+          <h3>Álbum sin fotografías por el momento</h3>
+          <p>La carpeta asociada aún no contiene archivos de imagen disponibles para descarga.</p>
+          <a href="eventos.html" class="btn-reintentar">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+            <span>Ir a Eventos</span>
+          </a>
+        </div>
+      `;
+    }
+
+    function mostrarMensajeError(titulo, detalle) {
+      const contenedor = document.getElementById('contenedor-fotos-privadas');
+      contenedor.innerHTML = `
+        <div class="estado-mensaje-box">
+          <span class="material-symbols-outlined" style="color:#ef4444;">warning</span>
+          <h3>${titulo}</h3>
+          <p>${detalle}</p>
+          <button onclick="iniciarSesionPrivada()" class="btn-reintentar">
+            <span class="material-symbols-outlined" style="font-size:18px;">refresh</span>
+            <span>Reintentar</span>
+          </button>
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      sincronizarTarifasPrivadas();
+      iniciarSesionPrivada();
     });
-
-    // 9. Descarga directa / ZIP y Encargo de Impresas vía WhatsApp
-    async function descargarSeleccionadas() {
-      const ids = Object.keys(selecciones).filter(id => selecciones[id] && selecciones[id].descarga);
-      if (ids.length === 0) {
-        alert('Por favor, marcá al menos una foto con el botón "Descargar" para bajarla.');
-        return;
-      }
-
-      const fotos = ids.map(id => fotosList.find(f => f.id === id)).filter(Boolean);
-      const btn = document.getElementById('btnDescargarZip');
-      const txt = document.getElementById('txtBtnDescargar');
-      if (btn) btn.disabled = true;
-
-      registrarMetrica('descarga_discreta', { total_fotos: fotos.length });
-
-      try {
-        if (fotos.length === 1) {
-          const f = fotos[0];
-          if (txt) txt.textContent = 'Descargando...';
-          try {
-            const resp = await fetch(f.originalUrl || `https://lh3.googleusercontent.com/d/${f.id}=s0`);
-            if (!resp.ok) throw new Error('Error descarga');
-            const blob = await resp.blob();
-            const urlBlob = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = urlBlob;
-            a.download = f.name.endsWith('.jpg') ? f.name : `${f.name}.jpg`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(urlBlob), 2000);
-          } catch (_) {
-            window.location.href = `https://drive.google.com/uc?export=download&id=${f.id}`;
-          }
-        } else {
-          const zip = new JSZip();
-          for (let i = 0; i < fotos.length; i++) {
-            const f = fotos[i];
-            if (txt) txt.textContent = `Descargando ${i + 1}/${fotos.length}...`;
-            try {
-              const resp = await fetch(f.originalUrl || `https://lh3.googleusercontent.com/d/${f.id}=s0`);
-              const blob = await resp.blob();
-              const nombre = f.name.endsWith('.jpg') ? f.name : `${f.name}.jpg`;
-              zip.file(nombre, blob);
-            } catch (_) {}
-          }
-          if (txt) txt.textContent = 'Generando ZIP...';
-          const content = await zip.generateAsync({ type: 'blob' });
-          const urlZip = URL.createObjectURL(content);
-          const a = document.createElement('a');
-          a.href = urlZip;
-          a.download = `${(currentAlbumTitle || 'Galeria').replace(/[^a-zA-Z0-9]/g, '_')}_Fotos_HD.zip`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(urlZip), 4000);
-        }
-      } catch (e) {
-        alert('No se pudo completar la descarga. Reintentá por favor.');
-      } finally {
-        if (btn) btn.disabled = false;
-        actualizarResumenSeleccion();
-      }
-    }
-
-    function enviarPedidoWhatsApp() {
-      const listaImpresas = Object.values(selecciones)
-        .filter(s => s && s.impresa)
-        .map(s => s.name);
-
-      if (listaImpresas.length === 0) {
-        alert('Por favor, marcá al menos una fotografía con el botón "Impresa" antes de confirmar tu encargo.');
-        return;
-      }
-
-      const totalFinal = listaImpresas.length * TARIFA_IMPRESA;
-
-      registrarMetrica('clic_whatsapp', {
-        total_fotos: listaImpresas.length,
-        cant_impresas: listaImpresas.length,
-        cant_digitales: 0,
-        monto_estimado: totalFinal
-      });
-
-      let mensaje = `Hola Sergio Ricardo Molina, quiero encargarte estas fotos impresas:\n`;
-      mensaje += `*Evento:* ${currentAlbumTitle}\n\n`;
-      mensaje += `📸 *COPIAS IMPRESAS 15x21 cm* (${formatPrice(TARIFA_IMPRESA)} c/u):\n`;
-      mensaje += `• Cantidad: ${listaImpresas.length} foto(s)\n`;
-      mensaje += `• Archivos: ${listaImpresas.join(', ')}\n\n`;
-      mensaje += `💰 *TOTAL ESTIMADO:* ${formatPrice(totalFinal)}\n\n`;
-      mensaje += `¿Me confirmas los datos de pago y plazos de entrega? Muchas gracias.`;
-
-      const urlWa = `https://wa.me/${WHATSAPP_OFICIAL}?text=${encodeURIComponent(mensaje)}`;
-      window.open(urlWa, '_blank');
-    }
-
-    // 10. Bloqueos Anti-Copia / Anti-Descarga y Escudo Anti-Captura
-    document.addEventListener('contextmenu', (e) => {
-      if (e.target.tagName === 'IMG' || e.target.closest('.watermark-pattern') || e.target.closest('#galleryGrid') || e.target.closest('#photoModal')) {
-        e.preventDefault();
-        return false;
-      }
-    });
-
-    document.addEventListener('dragstart', (e) => {
-      if (e.target.tagName === 'IMG') {
-        e.preventDefault();
-        return false;
-      }
-    });
-
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'PrintScreen' || e.key === 'Snapshot') {
-        activarBlackoutTemporal();
-        mostrarToastSeguridad('🛡️ Captura bloqueada a negro (Blackout Shield Activo).');
-        limpiarPortapapeles();
-      }
-    });
-
-    window.addEventListener('keydown', (e) => {
-      const key = e.key;
-      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-      const ctrlOrMeta = isMac ? e.metaKey : e.ctrlKey;
-
-      if (key === 'PrintScreen' || key === 'Snapshot') {
-        activarBlackoutTemporal();
-        mostrarToastSeguridad('🛡️ Captura neutralizada por el sistema.');
-        limpiarPortapapeles();
-      }
-
-      if (
-        (ctrlOrMeta && (key === 'p' || key === 'P' || key === 's' || key === 'S' || key === 'u' || key === 'U')) ||
-        (ctrlOrMeta && e.shiftKey && (key === 'I' || key === 'i' || key === 'S' || key === 's' || key === 'C' || key === 'c')) ||
-        e.key === 'F12'
-      ) {
-        e.preventDefault();
-        activarBlackoutTemporal();
-        mostrarToastSeguridad('🛡️ Acción bloqueada por derechos de autor.');
-        return false;
-      }
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        colapsarTodasLasFotos();
-      } else {
-        desactivarBlackoutManual();
-      }
-    });
-
-    function colapsarTodasLasFotos() {
-      document.querySelectorAll('#galleryGrid img, #photoModal img').forEach(img => {
-        img.classList.add('blackout-active');
-      });
-      const shield = document.getElementById('blackoutShieldOverlay');
-      if (shield) shield.classList.remove('hidden');
-    }
-
-    function activarBlackoutTemporal() {
-      colapsarTodasLasFotos();
-    }
-
-    function desactivarBlackoutManual() {
-      document.querySelectorAll('#galleryGrid img, #photoModal img').forEach(img => {
-        img.classList.remove('blackout-active');
-      });
-      const shield = document.getElementById('blackoutShieldOverlay');
-      if (shield) shield.classList.add('hidden');
-    }
-
-    function limpiarPortapapeles() {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText('');
-        }
-      } catch (_) {}
-    }
-
-    let toastTimer = null;
-    function mostrarToastSeguridad(msg) {
-      const toast = document.getElementById('toastSecurity');
-      const txt = document.getElementById('toastSecurityMsg');
-      if (!toast || !txt) return;
-
-      txt.textContent = msg;
-      toast.classList.remove('-translate-y-28', 'opacity-0');
-      toast.classList.add('translate-y-0', 'opacity-100');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('-translate-y-28', 'opacity-0');
-      }, 3500);
-    }
-
-    // Iniciar al cargar
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', inicializarGaleria);
-    } else {
-      inicializarGaleria();
-    }
   </script>
 </body></html>
