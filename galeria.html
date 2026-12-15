@@ -76,15 +76,25 @@
       pointer-events: none;
     }
 
-    /* Marca de agua agresiva con trama diagonal */
+    /* Marca de agua agresiva con trama diagonal cruzada */
     .watermark-pattern {
-      background-image: repeating-linear-gradient(
-        -35deg,
-        rgba(0, 0, 0, 0) 0,
-        rgba(0, 0, 0, 0) 40px,
-        rgba(255, 255, 255, 0.12) 41px,
-        rgba(0, 0, 0, 0) 43px
-      );
+      background-image:
+        repeating-linear-gradient(
+          -35deg,
+          rgba(0, 0, 0, 0) 0,
+          rgba(0, 0, 0, 0) 22px,
+          rgba(255, 255, 255, 0.24) 23px,
+          rgba(0, 0, 0, 0.22) 24px,
+          rgba(0, 0, 0, 0) 26px
+        ),
+        repeating-linear-gradient(
+          35deg,
+          rgba(0, 0, 0, 0) 0,
+          rgba(0, 0, 0, 0) 22px,
+          rgba(255, 255, 255, 0.20) 23px,
+          rgba(0, 0, 0, 0.18) 24px,
+          rgba(0, 0, 0, 0) 26px
+        );
     }
 
     /* Escudo Blackout Anti-Captura */

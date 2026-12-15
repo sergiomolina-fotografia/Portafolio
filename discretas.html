@@ -386,11 +386,40 @@
     }
     .btn-encargar-wsp:hover { filter: brightness(1.06); }
     .btn-encargar-wsp:active { transform: scale(0.97); }
-    .btn-visor-impresa {
+    .visor-acciones-inferiores {
       position: absolute;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 1010;
+      flex-wrap: wrap;
+      width: max-content;
+      max-width: calc(100% - 24px);
+    }
+    .btn-visor-descarga {
+      background: rgba(17, 17, 17, 0.9);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      transition: all 0.15s ease;
+    }
+    .btn-visor-descarga:hover {
+      background: #005580;
+      color: #ffffff;
+    }
+    .btn-visor-impresa {
       background: rgba(17, 17, 17, 0.9);
       border: 1px solid #facc15;
       color: #facc15;
@@ -402,7 +431,6 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      z-index: 1010;
       box-shadow: 0 6px 20px rgba(0,0,0,0.7);
     }
     .btn-visor-impresa.activo {
@@ -733,14 +761,21 @@
 </div>
 <!-- VISOR MODAL AMPLIO -->
 <div class="modal-visor" id="modal-visor" onclick="cerrarVisorFondo(event)">
+<span id="lbl-visor-archivo" style="position:absolute; top:18px; left:18px; background:rgba(0,0,0,0.72); border:1px solid rgba(255,255,255,0.15); padding:5px 12px; border-radius:8px; font-family:monospace; font-size:12px; color:#ffffff; z-index:1010; max-width:calc(100% - 90px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
 <span class="btn-cerrar-visor" onclick="cerrarVisor()">✕</span>
 <span class="btn-nav-visor btn-nav-prev" onclick="cambiarFoto(-1, event)">❮</span>
 <img alt="Vista Previa en Alta Resolución" id="img-ampliada" src=""/>
 <span class="btn-nav-visor btn-nav-next" onclick="cambiarFoto(1, event)">❯</span>
+<div class="visor-acciones-inferiores">
+<button class="btn-visor-descarga" id="btn-visor-descarga" onclick="descargarDesdeVisor(event)" type="button">
+<span class="material-symbols-outlined" style="font-size:18px;">download</span>
+<span>Descargar</span>
+</button>
 <button class="btn-visor-impresa" id="btn-visor-impresa" onclick="toggleImpresaDesdeVisor(event)" type="button">
 <span class="material-symbols-outlined" style="font-size:18px;">print</span>
 <span id="txt-visor-impresa">Encargar Impresa ($7.500)</span>
 </button>
+</div>
 </div>
 <footer class="text-center">
 <p>© Sergio Ricardo Molina · Fotografía Profesional · Mendoza, Argentina</p>
@@ -1097,7 +1132,8 @@
         tarjeta.innerHTML = `
           <div class="contenedor-img-privada" onclick="abrirVisor(${index})">
             <img src="${foto.thumb}" alt="${foto.name}" loading="lazy" onerror="this.src='https://lh3.googleusercontent.com/d/${foto.id}'" />
-            <div class="badge-hd-overlay">HD Original</div>
+            <div class="badge-hd-overlay">Copia Cortesía</div>
+            <div style="position:absolute; bottom:6px; left:6px; background:rgba(0,0,0,0.72); backdrop-filter:blur(4px); padding:2px 8px; border-radius:4px; font-size:11px; font-family:monospace; color:#ffffff; pointer-events:none;">#${foto.name.replace(/\.[^/.]+$/, "")}</div>
           </div>
           <div class="pie-acciones-foto">
             <!-- 1. BOTÓN DE DESCARGA DIRECTA INDIVIDUAL -->
@@ -1222,6 +1258,29 @@
       }
       actualizarBarraImpresas();
       actualizarBotonVisorImpresa();
+    }
+
+    async function descargarDesdeVisor(event) {
+      if (event) event.stopPropagation();
+      const foto = listaFotos[indiceVisor];
+      if (!foto) return;
+      registrarMetrica('descarga_visor_baja', `Foto: ${foto.name}`);
+      const urlBaja = foto.full || `https://lh3.googleusercontent.com/d/${foto.id}=w800`;
+      try {
+        const resp = await fetch(urlBaja);
+        if (!resp.ok) throw new Error('Error descarga');
+        const blob = await resp.blob();
+        const urlBlob = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = urlBlob;
+        a.download = foto.name.endsWith('.jpg') ? foto.name : `${foto.name}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(urlBlob), 2000);
+      } catch (_) {
+        window.open(urlBaja, '_blank');
+      }
     }
 
     function toggleImpresaDesdeVisor(event) {
@@ -1362,10 +1421,13 @@
     function abrirVisor(index) {
       if (!listaFotos || listaFotos.length === 0) return;
       indiceVisor = index;
-      document.getElementById('img-ampliada').src = listaFotos[indiceVisor].full;
+      const foto = listaFotos[indiceVisor];
+      document.getElementById('img-ampliada').src = foto.full;
+      const lblVisor = document.getElementById('lbl-visor-archivo');
+      if (lblVisor) lblVisor.textContent = `${foto.name} (${indiceVisor + 1} de ${listaFotos.length})`;
       document.getElementById('modal-visor').style.display = 'flex';
       actualizarBotonVisorImpresa();
-      registrarMetrica('visor_privado', `Foto: ${listaFotos[indiceVisor].name}`);
+      registrarMetrica('visor_privado', `Foto: ${foto.name}`);
     }
 
     function cerrarVisor() {
@@ -1381,7 +1443,10 @@
       indiceVisor += dir;
       if (indiceVisor >= listaFotos.length) indiceVisor = 0;
       else if (indiceVisor < 0) indiceVisor = listaFotos.length - 1;
-      document.getElementById('img-ampliada').src = listaFotos[indiceVisor].full;
+      const foto = listaFotos[indiceVisor];
+      document.getElementById('img-ampliada').src = foto.full;
+      const lblVisor = document.getElementById('lbl-visor-archivo');
+      if (lblVisor) lblVisor.textContent = `${foto.name} (${indiceVisor + 1} de ${listaFotos.length})`;
       actualizarBotonVisorImpresa();
     }
 
