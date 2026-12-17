@@ -380,14 +380,14 @@
       // Excluir estrictamente las Privadas (es_privada = true)
       const publicas = eventos.filter(item => item.es_privada !== true);
 
-      // Deduplicación estricta por ID de Google Drive para evitar tarjetas repetidas
+      // Deduplicación por ID de Google Drive + modalidad (permite Pública y Discreta sobre la misma carpeta)
       const mapaDeduplicado = new Map();
       publicas.forEach(ev => {
         const idDrive = extraerIdDrive(ev.drive_url || ev.id || '');
-        if (idDrive && !mapaDeduplicado.has(idDrive)) {
-          mapaDeduplicado.set(idDrive, ev);
-        } else if (!idDrive && !mapaDeduplicado.has(ev.id)) {
-          mapaDeduplicado.set(ev.id, ev);
+        const esDiscreta = !!(ev.password && String(ev.password).trim().length > 0);
+        const dedupKey = idDrive ? `${idDrive}__${esDiscreta ? 'discreta' : 'publica'}` : String(ev.id);
+        if (!mapaDeduplicado.has(dedupKey)) {
+          mapaDeduplicado.set(dedupKey, ev);
         }
       });
       const eventosFinales = Array.from(mapaDeduplicado.values());

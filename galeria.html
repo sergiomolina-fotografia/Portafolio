@@ -615,12 +615,12 @@
 
         card.innerHTML = `
           <!-- Miniatura con Blindaje y Marca de Agua -->
-          <div class="relative aspect-[3/2] sm:aspect-square bg-black overflow-hidden cursor-pointer" onclick="abrirVisor(${idx})">
+          <div class="relative aspect-square bg-black overflow-hidden cursor-pointer" onclick="abrirVisor(${idx})">
             <img 
               src="${foto.thumb}" 
               alt="${foto.name}" 
               loading="lazy" 
-              class="w-full h-full object-cover unselectable group-hover:scale-105 transition-transform duration-300"
+              class="w-full h-full object-cover object-top unselectable group-hover:scale-105 transition-transform duration-300"
               onerror="this.src='https://lh3.googleusercontent.com/d/${foto.id}=w480'"
             />
             
