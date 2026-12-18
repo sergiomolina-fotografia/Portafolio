@@ -438,6 +438,124 @@
       color: #111111;
     }
 
+    /* ZOOM Y TÁCTIL EN VISOR */
+    #modal-visor {
+      touch-action: none;
+      overflow: hidden;
+    }
+    #img-ampliada {
+      touch-action: none;
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .visor-zoom-controls {
+      position: absolute;
+      top: 18px;
+      right: 72px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(17, 17, 17, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 4px 8px;
+      z-index: 1010;
+    }
+    .btn-zoom-ctrl {
+      background: transparent;
+      border: none;
+      color: #e5e2e1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-zoom-ctrl:hover { background: rgba(255,255,255,0.12); color: #38bdf8; }
+    .lbl-zoom-nivel {
+      font-family: monospace;
+      font-size: 0.76rem;
+      color: #38bdf8;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    /* CARTEL PROMOCIONAL PORTAFOLIO CADA 10 FOTOS */
+    .promo-portafolio-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1200;
+    }
+    .promo-portafolio-card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      background: #181818;
+      border: 1.5px solid #f43f5e;
+      border-radius: 18px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+    .promo-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #242424;
+      border: 1px solid #333333;
+      color: #c0c7cf;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .promo-close-btn:hover { color: #ffffff; border-color: #f43f5e; }
+    .promo-btn-visitar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-decoration: none;
+      margin-top: 16px;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
+    }
+    .promo-btn-seguir {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #222222;
+      border: 1px solid #333333;
+      color: #c0c7cf;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .promo-btn-seguir:hover { color: #ffffff; border-color: #555555; }
+
     /* ESTADOS DE CARGA Y MENSAJES */
     .estado-mensaje-box {
       grid-column: 1 / -1;
@@ -761,7 +879,12 @@
 </div>
 <!-- VISOR MODAL AMPLIO -->
 <div class="modal-visor" id="modal-visor" onclick="cerrarVisorFondo(event)">
-<span id="lbl-visor-archivo" style="position:absolute; top:18px; left:18px; background:rgba(0,0,0,0.72); border:1px solid rgba(255,255,255,0.15); padding:5px 12px; border-radius:8px; font-family:monospace; font-size:12px; color:#ffffff; z-index:1010; max-width:calc(100% - 90px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+<span id="lbl-visor-archivo" style="position:absolute; top:18px; left:18px; background:rgba(0,0,0,0.72); border:1px solid rgba(255,255,255,0.15); padding:5px 12px; border-radius:8px; font-family:monospace; font-size:12px; color:#ffffff; z-index:1010; max-width:calc(100% - 210px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+<div class="visor-zoom-controls" onclick="event.stopPropagation()">
+<button class="btn-zoom-ctrl" onclick="ajustarZoom(-0.5, event)" title="Alejar" type="button">−</button>
+<span class="lbl-zoom-nivel" id="lbl-zoom-nivel" onclick="resetZoom(event)" title="Restablecer zoom">1.0x</span>
+<button class="btn-zoom-ctrl" onclick="ajustarZoom(0.5, event)" title="Acercar" type="button">+</button>
+</div>
 <span class="btn-cerrar-visor" onclick="cerrarVisor()">✕</span>
 <span class="btn-nav-visor btn-nav-prev" onclick="cambiarFoto(-1, event)">❮</span>
 <img alt="Vista Previa en Alta Resolución" id="img-ampliada" src=""/>
@@ -775,6 +898,24 @@
 <span class="material-symbols-outlined" style="font-size:18px;">print</span>
 <span id="txt-visor-impresa">Encargar Impresa ($7.500)</span>
 </button>
+</div>
+</div>
+<!-- CARTEL PROMOCIONAL PORTAFOLIO (CADA 10 FOTOS) -->
+<div class="promo-portafolio-overlay" id="promoPortafolioOverlay" onclick="if(event.target===this)cerrarPromoPortafolio()">
+<div class="promo-portafolio-card">
+<button class="promo-close-btn" onclick="cerrarPromoPortafolio()" title="Cerrar y seguir navegando" type="button">✕</button>
+<div style="width:52px; height:52px; border-radius:50%; background:rgba(244,63,94,0.15); border:1px solid rgba(244,63,94,0.45); display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+<span class="material-symbols-outlined" style="font-size:28px; color:#f43f5e;">favorite</span>
+</div>
+<h3 style="font-family:'Raleway',sans-serif; font-size:1.25rem; font-weight:800; color:#ffffff; margin-bottom:8px;">¡Visitá mi Portafolio y dejá ❤️!</h3>
+<p style="font-size:0.86rem; color:#c0c7cf; line-height:1.5;">
+      ¿Te están gustando las fotos? Te invito a recorrer mis galerías de <strong>Ensayos, Postales, Sesiones y Misceláneas</strong> y regalarle corazones a tus favoritas.
+    </p>
+<a class="promo-btn-visitar" href="index.html" target="_blank" onclick="cerrarPromoPortafolio()">
+<span class="material-symbols-outlined" style="font-size:19px;">favorite</span>
+<span>Visitar Portafolio y Dar ❤️</span>
+</a>
+<button class="promo-btn-seguir" onclick="cerrarPromoPortafolio()" type="button">Seguir viendo mis fotos</button>
 </div>
 </div>
 <footer class="text-center">
@@ -1417,10 +1558,58 @@
       }
     }
 
-    // VISOR MODAL AMPLIO
+    // VISOR MODAL AMPLIO CON SWIPE TÁCTIL, ZOOM Y PROMO CADA 10 FOTOS
+    let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    let fotosVistasCount = 0;
+
+    function aplicarTransformZoom() {
+      const img = document.getElementById('img-ampliada');
+      const lbl = document.getElementById('lbl-zoom-nivel');
+      if (img) {
+        img.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+      }
+      if (lbl) {
+        lbl.textContent = `${zoomScale.toFixed(1)}x`;
+      }
+    }
+
+    function resetZoom(e) {
+      if (e) e.stopPropagation();
+      zoomScale = 1;
+      panX = 0;
+      panY = 0;
+      aplicarTransformZoom();
+    }
+
+    function ajustarZoom(delta, e) {
+      if (e) e.stopPropagation();
+      zoomScale = Math.min(4, Math.max(1, +(zoomScale + delta).toFixed(2)));
+      if (zoomScale === 1) {
+        panX = 0;
+        panY = 0;
+      }
+      aplicarTransformZoom();
+    }
+
+    function registrarVistaYPromo() {
+      fotosVistasCount++;
+      if (fotosVistasCount > 0 && fotosVistasCount % 10 === 0) {
+        const promo = document.getElementById('promoPortafolioOverlay');
+        if (promo) promo.style.display = 'flex';
+      }
+    }
+
+    function cerrarPromoPortafolio() {
+      const promo = document.getElementById('promoPortafolioOverlay');
+      if (promo) promo.style.display = 'none';
+    }
+
     function abrirVisor(index) {
       if (!listaFotos || listaFotos.length === 0) return;
       indiceVisor = index;
+      resetZoom();
       const foto = listaFotos[indiceVisor];
       document.getElementById('img-ampliada').src = foto.full;
       const lblVisor = document.getElementById('lbl-visor-archivo');
@@ -1428,14 +1617,16 @@
       document.getElementById('modal-visor').style.display = 'flex';
       actualizarBotonVisorImpresa();
       registrarMetrica('visor_privado', `Foto: ${foto.name}`);
+      registrarVistaYPromo();
     }
 
     function cerrarVisor() {
+      resetZoom();
       document.getElementById('modal-visor').style.display = 'none';
     }
 
     function cerrarVisorFondo(e) {
-      if (e.target && e.target.id === 'modal-visor') cerrarVisor();
+      if (e.target && e.target.id === 'modal-visor' && zoomScale === 1) cerrarVisor();
     }
 
     function cambiarFoto(dir, event) {
@@ -1443,12 +1634,96 @@
       indiceVisor += dir;
       if (indiceVisor >= listaFotos.length) indiceVisor = 0;
       else if (indiceVisor < 0) indiceVisor = listaFotos.length - 1;
+      resetZoom();
       const foto = listaFotos[indiceVisor];
       document.getElementById('img-ampliada').src = foto.full;
       const lblVisor = document.getElementById('lbl-visor-archivo');
       if (lblVisor) lblVisor.textContent = `${foto.name} (${indiceVisor + 1} de ${listaFotos.length})`;
       actualizarBotonVisorImpresa();
+      registrarVistaYPromo();
     }
+
+    // Gestos táctiles: Swipe izquierda/derecha (1x), Pinch-to-Zoom (2 dedos), Pan y Doble-Tap
+    (function inicializarGestosVisor() {
+      const modal = document.getElementById('modal-visor');
+      const img = document.getElementById('img-ampliada');
+      if (!modal || !img) return;
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let panStartX = 0;
+      let panStartY = 0;
+      let isPinching = false;
+      let lastTap = 0;
+
+      function getDist(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      modal.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button') || e.target.closest('.visor-zoom-controls') || e.target.closest('.btn-cerrar-visor')) return;
+        if (e.touches.length === 2) {
+          isPinching = true;
+          pinchStartDist = getDist(e.touches[0], e.touches[1]);
+          pinchStartScale = zoomScale;
+        } else if (e.touches.length === 1) {
+          isPinching = false;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          panStartX = panX;
+          panStartY = panY;
+        }
+      }, { passive: true });
+
+      modal.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const newDist = getDist(e.touches[0], e.touches[1]);
+          zoomScale = Math.min(4, Math.max(1, +(pinchStartScale * (newDist / pinchStartDist)).toFixed(2)));
+          if (zoomScale === 1) { panX = 0; panY = 0; }
+          aplicarTransformZoom();
+        } else if (e.touches.length === 1 && zoomScale > 1 && !isPinching) {
+          e.preventDefault();
+          panX = panStartX + (e.touches[0].clientX - touchStartX);
+          panY = panStartY + (e.touches[0].clientY - touchStartY);
+          aplicarTransformZoom();
+        }
+      }, { passive: false });
+
+      modal.addEventListener('touchend', (e) => {
+        if (e.target.closest('button') || e.target.closest('.visor-zoom-controls') || e.target.closest('.btn-cerrar-visor')) return;
+        if (isPinching) {
+          if (e.touches.length === 0) isPinching = false;
+          return;
+        }
+        if (e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+
+          const now = Date.now();
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && (now - lastTap) < 280) {
+            if (zoomScale > 1) resetZoom();
+            else { zoomScale = 2.2; aplicarTransformZoom(); }
+            lastTap = 0;
+            return;
+          }
+          lastTap = now;
+
+          if (zoomScale === 1 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) cambiarFoto(1);
+            else cambiarFoto(-1);
+          }
+        }
+      }, { passive: true });
+
+      img.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        if (zoomScale > 1) resetZoom();
+        else { zoomScale = 2.2; aplicarTransformZoom(); }
+      });
+    })();
 
     document.addEventListener('keydown', (e) => {
       const modal = document.getElementById('modal-visor');
