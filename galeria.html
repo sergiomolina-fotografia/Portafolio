@@ -76,6 +76,20 @@
       pointer-events: none;
     }
 
+    #photoModal {
+      cursor: grab;
+      overscroll-behavior: contain;
+    }
+    #photoModal.is-dragging {
+      cursor: grabbing;
+    }
+    #photoModal .modal-stage {
+      touch-action: none;
+    }
+    #photoModal button {
+      cursor: pointer;
+    }
+
     /* Marca de agua agresiva con trama diagonal cruzada */
     .watermark-pattern {
       background-image:
@@ -103,6 +117,76 @@
       opacity: 0 !important;
       transition: none !important;
     }
+
+    /* CARTEL PROMOCIONAL PORTAFOLIO TRAS PEDIDO */
+    .promo-portafolio-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 10050;
+    }
+    .promo-portafolio-card {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      background: #181818;
+      border: 1.5px solid #f43f5e;
+      border-radius: 18px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+    .promo-close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #242424;
+      border: 1px solid #333333;
+      color: #c0c7cf;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .promo-close-btn:hover { color: #ffffff; border-color: #f43f5e; }
+    .promo-btn-visitar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-decoration: none;
+      margin-top: 16px;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
+    }
+    .promo-btn-seguir {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #222222;
+      border: 1px solid #333333;
+      color: #c0c7cf;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .promo-btn-seguir:hover { color: #ffffff; border-color: #555555; }
 
     @media print {
       body { display: none !important; }
@@ -243,7 +327,7 @@
 </button>
 </div>
 <!-- Área de imagen con marca de agua agresiva y blur protector -->
-<div class="relative flex-1 w-full max-h-[78vh] flex items-center justify-center my-2 overflow-hidden" onclick="cerrarVisorFondo(event)">
+<div class="relative flex-1 w-full max-h-[78vh] flex items-center justify-center my-2 overflow-hidden modal-stage" onclick="cerrarVisorFondo(event)">
 <!-- Imagen -->
 <img alt="Vista previa oficial" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl unselectable pointer-events-none" id="modalImage" src=""/>
 <!-- Trama protectora y texto de marca de agua -->
@@ -268,6 +352,24 @@
 <!-- Controles de selección dentro del visor -->
 <div class="w-full max-w-sm flex items-center justify-center gap-2 p-2 bg-[#181818] border border-[#292929] rounded-xl z-50" id="modalControlsBox">
 <!-- Se inyecta botón dual según la foto activa -->
+</div>
+</div>
+<!-- CARTEL PROMOCIONAL PORTAFOLIO (TRAS PEDIDO) -->
+<div class="promo-portafolio-overlay" id="promoPortafolioOverlay" onclick="if(event.target===this)cerrarPromoPortafolio()">
+<div class="promo-portafolio-card">
+<button class="promo-close-btn" onclick="cerrarPromoPortafolio()" title="Cerrar y seguir navegando" type="button">✕</button>
+<div style="width:52px; height:52px; border-radius:50%; background:rgba(244,63,94,0.15); border:1px solid rgba(244,63,94,0.45); display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+<span class="material-symbols-outlined" style="font-size:28px; color:#f43f5e;">favorite</span>
+</div>
+<h3 style="font-family:'Raleway',sans-serif; font-size:1.25rem; font-weight:800; color:#ffffff; margin-bottom:8px;">¡Visitá mi Portafolio y dejá ❤️!</h3>
+<p style="font-size:0.86rem; color:#c0c7cf; line-height:1.5;">
+      ¡Gracias por tu pedido! Mientras coordinamos los detalles, te invito a recorrer mis galerías de <strong>Ensayos, Postales, Sesiones y Misceláneas</strong> y regalarle corazones a tus favoritas.
+    </p>
+<a class="promo-btn-visitar" href="index.html" target="_blank" onclick="cerrarPromoPortafolio()">
+<span class="material-symbols-outlined" style="font-size:19px;">favorite</span>
+<span>Visitar Portafolio y Dar ❤️</span>
+</a>
+<button class="promo-btn-seguir" onclick="cerrarPromoPortafolio()" type="button">Seguir viendo la galería</button>
 </div>
 </div>
 <script>
@@ -787,7 +889,10 @@
       if (modal) modal.classList.add('hidden');
     }
 
+    let bloquearCierreFondoVisor = false;
+
     function cerrarVisorFondo(e) {
+      if (bloquearCierreFondoVisor) return;
       if (e.target.id === 'photoModal' || e.target.classList.contains('overflow-hidden')) {
         cerrarVisor();
       }
@@ -800,6 +905,81 @@
       if (nextIdx >= fotosList.length) nextIdx = 0;
       abrirVisor(nextIdx);
     }
+
+    // Arrastre con mouse/pointer/táctil y scroll lateral (rueda/trackpad) en visor
+    (function inicializarGestosVisorGaleria() {
+      const modal = document.getElementById('photoModal');
+      if (!modal) return;
+
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let isDragging = false;
+      let dragMoved = false;
+      let activePointerId = null;
+      let lastWheelTime = 0;
+
+      function modalAbierto() {
+        return !modal.classList.contains('hidden');
+      }
+
+      modal.addEventListener('pointerdown', (e) => {
+        if (!modalAbierto()) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('button') || e.target.closest('#modalControlsBox')) return;
+        isDragging = true;
+        dragMoved = false;
+        activePointerId = e.pointerId;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        modal.classList.add('is-dragging');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          dragMoved = true;
+        }
+      });
+
+      function finalizarArrastre(e) {
+        if (!isDragging || (e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        const fueArrastre = dragMoved;
+        isDragging = false;
+        dragMoved = false;
+        activePointerId = null;
+        modal.classList.remove('is-dragging');
+
+        if (fueArrastre) {
+          bloquearCierreFondoVisor = true;
+          setTimeout(() => { bloquearCierreFondoVisor = false; }, 150);
+        }
+
+        if (e.type === 'pointerup' && modalAbierto() && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) cambiarFoto(1);
+          else cambiarFoto(-1);
+        }
+      }
+
+      window.addEventListener('pointerup', finalizarArrastre);
+      window.addEventListener('pointercancel', finalizarArrastre);
+
+      modal.addEventListener('wheel', (e) => {
+        if (!modalAbierto() || e.ctrlKey) return;
+        e.preventDefault();
+        const absX = Math.abs(e.deltaX);
+        const absY = Math.abs(e.deltaY);
+        const delta = absX > absY ? e.deltaX : e.deltaY;
+        const ahora = Date.now();
+        if (Math.abs(delta) < 25 || (ahora - lastWheelTime) < 380) return;
+        lastWheelTime = ahora;
+        if (delta > 0) cambiarFoto(1);
+        else cambiarFoto(-1);
+      }, { passive: false });
+    })();
 
     function actualizarModalControls() {
       const box = document.getElementById('modalControlsBox');
@@ -828,8 +1008,23 @@
       `;
     }
 
-    // Teclado físico para visor
+    function mostrarPromoPortafolio() {
+      const promo = document.getElementById('promoPortafolioOverlay');
+      if (promo) promo.style.display = 'flex';
+    }
+
+    function cerrarPromoPortafolio() {
+      const promo = document.getElementById('promoPortafolioOverlay');
+      if (promo) promo.style.display = 'none';
+    }
+
+    // Teclado físico para visor y cartel promocional
     document.addEventListener('keydown', (e) => {
+      const promo = document.getElementById('promoPortafolioOverlay');
+      if (promo && promo.style.display === 'flex') {
+        if (e.key === 'Escape') cerrarPromoPortafolio();
+        return;
+      }
       const modal = document.getElementById('photoModal');
       if (modal && !modal.classList.contains('hidden')) {
         if (e.key === 'Escape') cerrarVisor();
@@ -888,6 +1083,7 @@
 
       const urlWa = `https://wa.me/${WHATSAPP_OFICIAL}?text=${encodeURIComponent(mensaje)}`;
       window.open(urlWa, '_blank');
+      mostrarPromoPortafolio();
     }
 
     // 10. Bloqueos Anti-Copia / Anti-Descarga y Escudo Anti-Captura

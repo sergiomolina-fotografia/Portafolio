@@ -442,6 +442,17 @@
     #modal-visor {
       touch-action: none;
       overflow: hidden;
+      overscroll-behavior: contain;
+      cursor: grab;
+    }
+    #modal-visor.is-dragging {
+      cursor: grabbing;
+    }
+    #modal-visor button,
+    #modal-visor .btn-cerrar-visor,
+    #modal-visor .btn-nav-visor,
+    #modal-visor .visor-zoom-controls {
+      cursor: pointer;
     }
     #img-ampliada {
       touch-action: none;
@@ -496,7 +507,7 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 1200;
+      z-index: 10050;
     }
     .promo-portafolio-card {
       position: relative;
@@ -1625,7 +1636,10 @@
       document.getElementById('modal-visor').style.display = 'none';
     }
 
+    let bloquearCierreFondoVisor = false;
+
     function cerrarVisorFondo(e) {
+      if (bloquearCierreFondoVisor) return;
       if (e.target && e.target.id === 'modal-visor' && zoomScale === 1) cerrarVisor();
     }
 
@@ -1643,7 +1657,7 @@
       registrarVistaYPromo();
     }
 
-    // Gestos táctiles: Swipe izquierda/derecha (1x), Pinch-to-Zoom (2 dedos), Pan y Doble-Tap
+    // Gestos táctiles (Swipe, Pinch-to-Zoom, Pan, Doble-Tap), arrastre mouse/pointer y scroll lateral (rueda/trackpad)
     (function inicializarGestosVisor() {
       const modal = document.getElementById('modal-visor');
       const img = document.getElementById('img-ampliada');
@@ -1658,12 +1672,26 @@
       let isPinching = false;
       let lastTap = 0;
 
+      // Estado para arrastre web (mouse/pen) y rueda/trackpad
+      let isDragging = false;
+      let dragMoved = false;
+      let activePointerId = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragPanStartX = 0;
+      let dragPanStartY = 0;
+      let lastWheelTime = 0;
+
+      function esControlVisor(target) {
+        return !!(target.closest('button') || target.closest('.visor-zoom-controls') || target.closest('.btn-cerrar-visor') || target.closest('.btn-nav-visor') || target.closest('#lbl-visor-archivo') || target.closest('.visor-acciones-inferiores'));
+      }
+
       function getDist(t1, t2) {
         return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
       }
 
       modal.addEventListener('touchstart', (e) => {
-        if (e.target.closest('button') || e.target.closest('.visor-zoom-controls') || e.target.closest('.btn-cerrar-visor')) return;
+        if (esControlVisor(e.target)) return;
         if (e.touches.length === 2) {
           isPinching = true;
           pinchStartDist = getDist(e.touches[0], e.touches[1]);
@@ -1693,7 +1721,7 @@
       }, { passive: false });
 
       modal.addEventListener('touchend', (e) => {
-        if (e.target.closest('button') || e.target.closest('.visor-zoom-controls') || e.target.closest('.btn-cerrar-visor')) return;
+        if (esControlVisor(e.target)) return;
         if (isPinching) {
           if (e.touches.length === 0) isPinching = false;
           return;
@@ -1718,6 +1746,76 @@
         }
       }, { passive: true });
 
+      // Arrastre con mouse / pointer (web)
+      modal.addEventListener('pointerdown', (e) => {
+        if (modal.style.display !== 'flex') return;
+        if (e.pointerType === 'touch') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (esControlVisor(e.target)) return;
+        isDragging = true;
+        dragMoved = false;
+        activePointerId = e.pointerId;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragPanStartX = panX;
+        dragPanStartY = panY;
+        modal.classList.add('is-dragging');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          dragMoved = true;
+        }
+        if (zoomScale > 1) {
+          e.preventDefault();
+          panX = dragPanStartX + dx;
+          panY = dragPanStartY + dy;
+          aplicarTransformZoom();
+        }
+      });
+
+      function finalizarArrastre(e) {
+        if (!isDragging || (e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        const fueArrastre = dragMoved;
+        isDragging = false;
+        dragMoved = false;
+        activePointerId = null;
+        modal.classList.remove('is-dragging');
+
+        if (fueArrastre) {
+          bloquearCierreFondoVisor = true;
+          setTimeout(() => { bloquearCierreFondoVisor = false; }, 150);
+        }
+
+        if (e.type === 'pointerup' && modal.style.display === 'flex' && zoomScale === 1 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) cambiarFoto(1);
+          else cambiarFoto(-1);
+        }
+      }
+
+      window.addEventListener('pointerup', finalizarArrastre);
+      window.addEventListener('pointercancel', finalizarArrastre);
+
+      // Scroll lateral / rueda / trackpad (wheel)
+      modal.addEventListener('wheel', (e) => {
+        if (modal.style.display !== 'flex' || e.ctrlKey) return;
+        e.preventDefault();
+        if (zoomScale !== 1) return;
+        const absX = Math.abs(e.deltaX);
+        const absY = Math.abs(e.deltaY);
+        const delta = absX > absY ? e.deltaX : e.deltaY;
+        const ahora = Date.now();
+        if (Math.abs(delta) < 25 || (ahora - lastWheelTime) < 380) return;
+        lastWheelTime = ahora;
+        if (delta > 0) cambiarFoto(1);
+        else cambiarFoto(-1);
+      }, { passive: false });
+
       img.addEventListener('dblclick', (e) => {
         e.stopPropagation();
         if (zoomScale > 1) resetZoom();
@@ -1726,6 +1824,11 @@
     })();
 
     document.addEventListener('keydown', (e) => {
+      const promo = document.getElementById('promoPortafolioOverlay');
+      if (promo && promo.style.display === 'flex') {
+        if (e.key === 'Escape') cerrarPromoPortafolio();
+        return;
+      }
       const modal = document.getElementById('modal-visor');
       if (modal && modal.style.display === 'flex') {
         if (e.key === 'Escape') cerrarVisor();
